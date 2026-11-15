@@ -1,0 +1,5001 @@
+{
+  "version": 4,
+  "board": "Kestrel (migrated, latest)",
+  "exportedAt": "2026-11-15T12:29:55.344Z",
+  "phaseId": "chaoticExploration",
+  "contexts": [
+    {
+      "id": "spend-control",
+      "name": "Spend Control",
+      "anchorId": null
+    },
+    {
+      "id": "accounting",
+      "name": "Accounting",
+      "anchorId": null
+    },
+    {
+      "id": "card-management",
+      "name": "Card Management",
+      "anchorId": null
+    },
+    {
+      "id": "authorization",
+      "name": "Authorization",
+      "anchorId": null,
+      "features": [
+        {
+          "id": "request-new-authorization",
+          "name": "Request New Authorization",
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "notes": [
+            {
+              "id": "kestrel-em-1",
+              "kind": "rule",
+              "text": "A charge is approved only if it fits the company, team and user headroom",
+              "position": {
+                "x": 0,
+                "y": 216
+              }
+            },
+            {
+              "id": "kestrel-em-2",
+              "kind": "example",
+              "text": "Fits all three headroom checks",
+              "position": {
+                "x": 0,
+                "y": 408
+              }
+            },
+            {
+              "id": "kestrel-em-3",
+              "kind": "example",
+              "text": "Within the $1k tolerance",
+              "position": {
+                "x": 0,
+                "y": 600
+              }
+            },
+            {
+              "id": "kestrel-em-4",
+              "kind": "example",
+              "text": "Over team headroom",
+              "position": {
+                "x": 0,
+                "y": 792
+              }
+            },
+            {
+              "id": "kestrel-em-5",
+              "kind": "rule",
+              "text": "An authorization not decided within 500ms is declined",
+              "position": {
+                "x": 192,
+                "y": 216
+              }
+            },
+            {
+              "id": "kestrel-em-6",
+              "kind": "example",
+              "text": "Spending rules answer too late",
+              "position": {
+                "x": 192,
+                "y": 408
+              }
+            },
+            {
+              "id": "kestrel-em-7",
+              "kind": "rule",
+              "text": "One authorization ID gets one answer",
+              "position": {
+                "x": 384,
+                "y": 216
+              }
+            },
+            {
+              "id": "kestrel-em-8",
+              "kind": "example",
+              "text": "Retry of an approved authorization",
+              "position": {
+                "x": 384,
+                "y": 408
+              }
+            },
+            {
+              "id": "kestrel-em-9",
+              "kind": "example",
+              "text": "Retry of a declined authorization",
+              "position": {
+                "x": 384,
+                "y": 600
+              }
+            },
+            {
+              "id": "kestrel-em-10",
+              "kind": "question",
+              "text": "Does a retry after the 500ms window still get the original answer?",
+              "position": {
+                "x": 384,
+                "y": 792
+              }
+            }
+          ],
+          "gherkin": "Feature: Request New Authorization\n\n  Rule: A charge is approved only if it fits the company, team and user headroom\n\n    Example: Fits all three headroom checks\n      Given the company has a confirmed balance of $10,000 and $2,000 reserved\n      And the team has $3,000 left under its limit\n      And the user has $1,500 left under their limit\n      When a $1,000 authorization is requested\n      Then the authorization is approved\n      And a $1,000 hold is placed\n\n    Example: Within the $1k tolerance\n      Given the company has a confirmed balance of $5,000 and $5,000 reserved\n      And the team and user have room for $800\n      When an $800 authorization is requested\n      Then the authorization is approved\n\n    Example: Over team headroom\n      Given the company has a confirmed balance of $10,000 and nothing reserved\n      And the team has $200 left under its limit\n      When a $500 authorization is requested\n      Then the authorization is declined for team balance exceeded\n\n  Rule: An authorization not decided within 500ms is declined\n\n    Example: Spending rules answer too late\n      Given checking the spending rules takes longer than 500ms\n      When a $100 authorization is requested\n      Then the authorization is declined\n      And no hold is placed\n\n  Rule: One authorization ID gets one answer\n\n    Example: Retry of an approved authorization\n      Given authorization \"A-1\" for $100 was approved\n      When authorization \"A-1\" is requested again\n      Then the original approval is returned\n      And no second hold is placed\n\n    Example: Retry of a declined authorization\n      Given authorization \"A-2\" for $100 was declined\n      When authorization \"A-2\" is requested again\n      Then the original decline is returned\n"
+        },
+        {
+          "id": "request-incremental-authorization",
+          "name": "Request Incremental Authorization",
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "notes": [
+            {
+              "id": "kestrel-em-11",
+              "kind": "rule",
+              "text": "An increment is applied once per increment request ID",
+              "position": {
+                "x": 0,
+                "y": 216
+              }
+            },
+            {
+              "id": "kestrel-em-12",
+              "kind": "example",
+              "text": "Same increment sent twice",
+              "position": {
+                "x": 0,
+                "y": 408
+              }
+            },
+            {
+              "id": "kestrel-em-13",
+              "kind": "rule",
+              "text": "Only an open hold can be increased",
+              "position": {
+                "x": 192,
+                "y": 216
+              }
+            },
+            {
+              "id": "kestrel-em-14",
+              "kind": "example",
+              "text": "Increment on a released hold",
+              "position": {
+                "x": 192,
+                "y": 408
+              }
+            }
+          ],
+          "gherkin": "Feature: Request Incremental Authorization\n\n  Rule: An increment is applied once per increment request ID\n\n    Example: Same increment sent twice\n      Given an open $100 hold for authorization \"A-1\"\n      And increment \"I-1\" of $50 was applied to it\n      When increment \"I-1\" of $50 is requested again\n      Then the hold stays at $150\n\n  Rule: Only an open hold can be increased\n\n    Example: Increment on a released hold\n      Given the hold for authorization \"A-1\" was released\n      When increment \"I-2\" of $50 is requested\n      Then the increment is declined\n"
+        },
+        {
+          "id": "release-hold",
+          "name": "Release Hold",
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "notes": [
+            {
+              "id": "kestrel-em-15",
+              "kind": "rule",
+              "text": "A release never exceeds the amount held",
+              "position": {
+                "x": 0,
+                "y": 216
+              }
+            },
+            {
+              "id": "kestrel-em-16",
+              "kind": "example",
+              "text": "Partial release larger than the hold",
+              "position": {
+                "x": 0,
+                "y": 408
+              }
+            },
+            {
+              "id": "kestrel-em-17",
+              "kind": "question",
+              "text": "Is a partial release larger than the hold an error, or is it clamped to the amount held?",
+              "position": {
+                "x": 0,
+                "y": 600
+              }
+            },
+            {
+              "id": "kestrel-em-18",
+              "kind": "rule",
+              "text": "A release after capture takes Settlement's balance, unless its sequence number is older",
+              "position": {
+                "x": 192,
+                "y": 216
+              }
+            },
+            {
+              "id": "kestrel-em-19",
+              "kind": "example",
+              "text": "Newer sequence number",
+              "position": {
+                "x": 192,
+                "y": 408
+              }
+            },
+            {
+              "id": "kestrel-em-20",
+              "kind": "example",
+              "text": "Older sequence number",
+              "position": {
+                "x": 192,
+                "y": 600
+              }
+            }
+          ],
+          "gherkin": "Feature: Release Hold\n\n  Rule: A release never exceeds the amount held\n\n    Example: Partial release larger than the hold\n      Given an open $100 hold for authorization \"A-1\"\n      When $150 of it is partially released\n      Then the hold is at $0\n\n  Rule: A release after capture takes Settlement's balance, unless its sequence number is older\n\n    Example: Newer sequence number\n      Given the confirmed balance is $10,000 at sequence number 7\n      And an open $100 hold for authorization \"A-1\"\n      When the charge is captured and the hold released with Settlement's balance of $9,900 at sequence number 8\n      Then the confirmed balance is $9,900\n\n    Example: Older sequence number\n      Given the confirmed balance is $10,000 at sequence number 9\n      And an open $100 hold for authorization \"A-1\"\n      When the charge is captured and the hold released with Settlement's balance of $9,900 at sequence number 8\n      Then the confirmed balance stays at $10,000\n"
+        }
+      ]
+    },
+    {
+      "id": "settlement",
+      "name": "Settlement",
+      "anchorId": null
+    },
+    {
+      "id": "fraud-detection",
+      "name": "Fraud Detection",
+      "anchorId": null
+    }
+  ],
+  "processBoards": [
+    {
+      "id": "authorization",
+      "contextId": "authorization",
+      "name": "Authorization"
+    },
+    {
+      "id": "settlement",
+      "contextId": "settlement",
+      "name": "Settlement"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "charge-captured",
+      "type": "domainEvent",
+      "name": "Charge Captured",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "settlement",
+      "consumedBy": [
+        "authorization"
+      ],
+      "inOwnProcess": true
+    },
+    {
+      "id": "holds-list",
+      "type": "readModel",
+      "name": "Holds List",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": true,
+      "sources": []
+    },
+    {
+      "id": "customer-got-a-spending-limit",
+      "type": "domainEvent",
+      "name": "Customer got a spending limit",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": null,
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "anomalous-velocity-detected",
+      "type": "domainEvent",
+      "name": "Anomalous Velocity Detected",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": true,
+      "contextId": "fraud-detection",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "too-many-holds-at-once-we-almost-ran-out-of-money",
+      "type": "domainEvent",
+      "name": "Too many holds at once - we almost ran out of money",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": true
+    },
+    {
+      "id": "incremental-authorization-requested",
+      "type": "domainEvent",
+      "name": "Incremental Authorization Requested",
+      "actors": [
+        {
+          "name": "Bank",
+          "kind": "externalSystem"
+        }
+      ],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": true
+    },
+    {
+      "id": "customer-paid-their-monthly-bill",
+      "type": "domainEvent",
+      "name": "Customer paid their monthly bill",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": null,
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "customer-paid-late",
+      "type": "domainEvent",
+      "name": "Customer paid late",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": null,
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "dispute-deadline-passed-nobody-answered",
+      "type": "domainEvent",
+      "name": "Dispute deadline passed - nobody answered",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": null,
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "card-reissue-ordered",
+      "type": "domainEvent",
+      "name": "Card Reissue Ordered",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "fraud-detection",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "dispute-lost-we-lost-money",
+      "type": "domainEvent",
+      "name": "Dispute lost - we lost money",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": null,
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "chargeback-filed",
+      "type": "domainEvent",
+      "name": "Chargeback Filed",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": null,
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "fraudster-spent-we-paid",
+      "type": "domainEvent",
+      "name": "Fraudster spent, we paid",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": null,
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "representment-received",
+      "type": "domainEvent",
+      "name": "Representment Received",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": null,
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "budget-created",
+      "type": "domainEvent",
+      "name": "Budget Created",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "spend-control",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "we-paid-for-a-charge-we-never-approved",
+      "type": "domainEvent",
+      "name": "We paid for a charge we never approved",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": null,
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "dispute-escalated",
+      "type": "domainEvent",
+      "name": "Dispute Escalated",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": null,
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "charge-settled",
+      "type": "domainEvent",
+      "name": "Charge settled",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "accounting",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "customer-showed-up-on-a-black-list",
+      "type": "domainEvent",
+      "name": "Customer showed up on a “black list” (?)",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": null,
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "dispute-deadline-expired",
+      "type": "domainEvent",
+      "name": "Dispute Deadline Expired",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": null,
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "customer-s-id-expired",
+      "type": "domainEvent",
+      "name": "Customer’s ID expired",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": null,
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "budget-ceiling-set",
+      "type": "domainEvent",
+      "name": "Budget Ceiling Set",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "spend-control",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "dispute-resolve",
+      "type": "domainEvent",
+      "name": "Dispute Resolve",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": null,
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "budget-ceiling-changed",
+      "type": "domainEvent",
+      "name": "Budget Ceiling Changed",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "spend-control",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "subscription-payment-declined-on-dead-card",
+      "type": "domainEvent",
+      "name": "Subscription Payment Declined (on dead card)",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": null,
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "temporary-control-requested",
+      "type": "domainEvent",
+      "name": "Temporary Control Requested",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "spend-control",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "temporary-control-approved",
+      "type": "domainEvent",
+      "name": "Temporary Control Approved",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "spend-control",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "temporary-control-rejected",
+      "type": "domainEvent",
+      "name": "Temporary Control Rejected",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "spend-control",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "dispute-raised-by-network",
+      "type": "domainEvent",
+      "name": "Dispute raised by network",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": null,
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "temporary-control-activated",
+      "type": "domainEvent",
+      "name": "Temporary Control Activated",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "spend-control",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "dispute-opened",
+      "type": "domainEvent",
+      "name": "Dispute Opened",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "accounting",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "temporary-control-expired",
+      "type": "domainEvent",
+      "name": "Temporary Control Expired",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "spend-control",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "dispute-resolved",
+      "type": "domainEvent",
+      "name": "Dispute Resolved",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "accounting",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "temporary-control-revoked",
+      "type": "domainEvent",
+      "name": "Temporary Control Revoked",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "spend-control",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "authorization-timed-out",
+      "type": "domainEvent",
+      "name": "Authorization Timed Out",
+      "actors": [
+        {
+          "name": "Time",
+          "kind": "actor"
+        }
+      ],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "period-limit-set",
+      "type": "domainEvent",
+      "name": "Period Limit Set",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "spend-control",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "hold-expired",
+      "type": "domainEvent",
+      "name": "Hold Expired",
+      "actors": [
+        {
+          "name": "Time",
+          "kind": "actor"
+        }
+      ],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": true
+    },
+    {
+      "id": "hold-fully-released",
+      "type": "domainEvent",
+      "name": "Hold Fully Released",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "period-limit-changed",
+      "type": "domainEvent",
+      "name": "Period Limit Changed",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "spend-control",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "per-transaction-cap-set",
+      "type": "domainEvent",
+      "name": "Per-Transaction Cap Set",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "spend-control",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "credit-line-repayed",
+      "type": "domainEvent",
+      "name": "Credit line repayed",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": null,
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "prepaid-funds-added",
+      "type": "domainEvent",
+      "name": "Prepaid funds added",
+      "actors": [
+        {
+          "name": "Settlement",
+          "kind": "externalSystem"
+        }
+      ],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "reconciliation-opened",
+      "type": "domainEvent",
+      "name": "Reconciliation Opened",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "accounting",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "credit-card-frozen",
+      "type": "domainEvent",
+      "name": "Credit card frozen",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": null,
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "card-locked-to-merchant",
+      "type": "domainEvent",
+      "name": "Card Locked To Merchant",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "spend-control",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "credit-card-unfrozen",
+      "type": "domainEvent",
+      "name": "Credit card unfrozen",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": null,
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "credit-card-closed",
+      "type": "domainEvent",
+      "name": "Credit card closed",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "card-management",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "reconciliation-blocked",
+      "type": "domainEvent",
+      "name": "Reconciliation Blocked",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "accounting",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "credit-card-expired",
+      "type": "domainEvent",
+      "name": "Credit card expired",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": null,
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "credit-card-rolled-to-a-new-number",
+      "type": "domainEvent",
+      "name": "Credit card rolled to a new number",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": null,
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "credit-card-reissued",
+      "type": "domainEvent",
+      "name": "Credit card reissued",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": null,
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "missing-receipt-reported",
+      "type": "domainEvent",
+      "name": "Missing Receipt Reported",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "accounting",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "receipt-submitted",
+      "type": "domainEvent",
+      "name": "Receipt Submitted",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "accounting",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "transaction-captured",
+      "type": "domainEvent",
+      "name": "Transaction captured",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": null,
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "spend-control-removed",
+      "type": "domainEvent",
+      "name": "Spend Control Removed",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "spend-control",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "merchant-categories-allowed",
+      "type": "domainEvent",
+      "name": "Merchant Categories Allowed",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "spend-control",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "receipt-matched",
+      "type": "domainEvent",
+      "name": "Receipt Matched",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "accounting",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "merchant-categories-blocked",
+      "type": "domainEvent",
+      "name": "Merchant Categories Blocked",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "spend-control",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "authorization-approved",
+      "type": "domainEvent",
+      "name": "Authorization approved",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": null,
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "time-of-day-rule-set",
+      "type": "domainEvent",
+      "name": "Time-Of-Day Rule Set",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "spend-control",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "period-closed",
+      "type": "domainEvent",
+      "name": "Period Closed",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "accounting",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "hold-partially-released",
+      "type": "domainEvent",
+      "name": "Hold Partially Released",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": true
+    },
+    {
+      "id": "hold-placed",
+      "type": "domainEvent",
+      "name": "Hold placed",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": true
+    },
+    {
+      "id": "charge-gl-coded",
+      "type": "domainEvent",
+      "name": "Charge GL Coded",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "accounting",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "velocity-rule-set",
+      "type": "domainEvent",
+      "name": "Velocity Rule Set",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "spend-control",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "chargeback-received",
+      "type": "domainEvent",
+      "name": "Chargeback received",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": null,
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "period-exported",
+      "type": "domainEvent",
+      "name": "Period Exported",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": true,
+      "contextId": "accounting",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "receipt-submission-delayed",
+      "type": "domainEvent",
+      "name": "Receipt Submission Delayed",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "accounting",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "budget-period-reset",
+      "type": "domainEvent",
+      "name": "Budget Period Reset",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "spend-control",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "where-customers-come-from",
+      "type": "hotspot",
+      "name": "Where customers come from?",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": null,
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "estimated-authorization-requested",
+      "type": "domainEvent",
+      "name": "Estimated authorization requested",
+      "actors": [
+        {
+          "name": "Bank",
+          "kind": "externalSystem"
+        }
+      ],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": true
+    },
+    {
+      "id": "money-funded-into-team-budgets",
+      "type": "domainEvent",
+      "name": "Money funded into team budgets",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": null,
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "incremental-authorization-approved",
+      "type": "domainEvent",
+      "name": "Incremental Authorization Approved",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": true
+    },
+    {
+      "id": "authorization-declined",
+      "type": "domainEvent",
+      "name": "Authorization Declined",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": true
+    },
+    {
+      "id": "hold-amount-increased",
+      "type": "domainEvent",
+      "name": "Hold Amount Increased",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": true
+    },
+    {
+      "id": "new-authorization-requested",
+      "type": "domainEvent",
+      "name": "New authorization Requested",
+      "actors": [
+        {
+          "name": "Bank",
+          "kind": "externalSystem"
+        }
+      ],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": true
+    },
+    {
+      "id": "new-authorization-approved",
+      "type": "domainEvent",
+      "name": "New Authorization Approved",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": true
+    },
+    {
+      "id": "funds-transfer-requested",
+      "type": "domainEvent",
+      "name": "Funds transfer requested",
+      "actors": [
+        {
+          "name": "Bank",
+          "kind": "externalSystem"
+        }
+      ],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "settlement",
+      "consumedBy": [],
+      "inOwnProcess": true
+    },
+    {
+      "id": "how-do-we-ensure-funds",
+      "type": "hotspot",
+      "name": "How do we ensure funds?",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": null,
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "partial-capture-received",
+      "type": "domainEvent",
+      "name": "Partial capture received",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "settlement",
+      "consumedBy": [],
+      "inOwnProcess": true
+    },
+    {
+      "id": "funds-settled",
+      "type": "domainEvent",
+      "name": "Funds settled",
+      "actors": [
+        {
+          "name": "Bank",
+          "kind": "externalSystem"
+        },
+        {
+          "name": "Settlement",
+          "kind": "externalSystem"
+        }
+      ],
+      "hotspots": [],
+      "pivotal": true,
+      "contextId": "settlement",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "funding-line-drawn-down",
+      "type": "domainEvent",
+      "name": "Funding line drawn down",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "settlement",
+      "consumedBy": [],
+      "inOwnProcess": true
+    },
+    {
+      "id": "clearing-exceeded-authorization",
+      "type": "domainEvent",
+      "name": "Clearing exceeded authorization",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "settlement",
+      "consumedBy": [],
+      "inOwnProcess": true
+    },
+    {
+      "id": "held-funds-returned",
+      "type": "domainEvent",
+      "name": "Held funds returned",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": null,
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "clearing-requested-batch",
+      "type": "domainEvent",
+      "name": "Clearing requested (batch)",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": null,
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "charge-requested",
+      "type": "domainEvent",
+      "name": "Charge Requested",
+      "actors": [
+        {
+          "name": "Merchant",
+          "kind": "actor"
+        }
+      ],
+      "hotspots": [],
+      "pivotal": true,
+      "contextId": "settlement",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "credit-line-drawned",
+      "type": "domainEvent",
+      "name": "Credit line drawned",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "settlement",
+      "consumedBy": [],
+      "inOwnProcess": true
+    },
+    {
+      "id": "authorization-cancelled",
+      "type": "domainEvent",
+      "name": "Authorization cancelled",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "funds-transfer-declined",
+      "type": "domainEvent",
+      "name": "Funds transfer declined",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "settlement",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "disputed-amount-clawed-back",
+      "type": "domainEvent",
+      "name": "Disputed amount clawed back",
+      "actors": [
+        {
+          "name": "Settlement",
+          "kind": "externalSystem"
+        }
+      ],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "refund-posted",
+      "type": "domainEvent",
+      "name": "Refund posted",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": null,
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "reversal-posted",
+      "type": "domainEvent",
+      "name": "Reversal posted",
+      "actors": [
+        {
+          "name": "Settlement",
+          "kind": "externalSystem"
+        }
+      ],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "hold-released",
+      "type": "domainEvent",
+      "name": "Hold released",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "settlement",
+      "consumedBy": [
+        "authorization"
+      ],
+      "inOwnProcess": true
+    },
+    {
+      "id": "cycle-repaid",
+      "type": "domainEvent",
+      "name": "Cycle repaid",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "accounting",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "statement-added-to-period",
+      "type": "domainEvent",
+      "name": "Statement added to period",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "settlement",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "we-almost-ran-out-of-money-notification-received",
+      "type": "domainEvent",
+      "name": "we almost ran out of money notification received",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "settlement",
+      "consumedBy": [],
+      "inOwnProcess": true
+    },
+    {
+      "id": "exception-requested",
+      "type": "domainEvent",
+      "name": "Exception Requested",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "spend-control",
+      "consumedBy": [
+        "authorization"
+      ],
+      "inOwnProcess": false
+    },
+    {
+      "id": "charge-recorded-in-gl",
+      "type": "domainEvent",
+      "name": "Charge Recorded in GL",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "accounting",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "receipt-reminder-sent",
+      "type": "domainEvent",
+      "name": "Receipt Reminder Sent",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "accounting",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "reconciliation-closed",
+      "type": "domainEvent",
+      "name": "Reconciliation Closed",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "accounting",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "card-requested",
+      "type": "domainEvent",
+      "name": "Card Requested",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "card-management",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "card-issued",
+      "type": "domainEvent",
+      "name": "Card Issued",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": true,
+      "contextId": "card-management",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "virtual-credit-card-issued",
+      "type": "domainEvent",
+      "name": "Virtual credit card issued",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "card-management",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "physical-credit-card-mailed",
+      "type": "domainEvent",
+      "name": "Physical credit card mailed",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "card-management",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "credit-card-enabled",
+      "type": "domainEvent",
+      "name": "Credit card enabled",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "card-management",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "card-frozen",
+      "type": "domainEvent",
+      "name": "Card Frozen",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "fraud-detection",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "authorization-requested",
+      "type": "domainEvent",
+      "name": "Authorization Requested",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "fraud-detection",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "card-unfrozen",
+      "type": "domainEvent",
+      "name": "Card Unfrozen",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "fraud-detection",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "card-blocked",
+      "type": "domainEvent",
+      "name": "Card Blocked",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "fraud-detection",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "what-s-the-cost-of-this-process",
+      "type": "hotspot",
+      "name": "What’s the cost of this process?",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": null,
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "spending-rule-created",
+      "type": "domainEvent",
+      "name": "Spending Rule created",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "spend-control",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "spending-rule-approved",
+      "type": "domainEvent",
+      "name": "Spending Rule Approved",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "spend-control",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "spending-rule-enabled",
+      "type": "domainEvent",
+      "name": "Spending Rule Enabled",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "spend-control",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "spending-rule-disabled",
+      "type": "domainEvent",
+      "name": "Spending Rule Disabled",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "spend-control",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "spending-rule-updated",
+      "type": "domainEvent",
+      "name": "Spending Rule updated",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "spend-control",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "refund-process",
+      "type": "hotspot",
+      "name": "Refund process?",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": null,
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "we-ran-out-of-money",
+      "type": "domainEvent",
+      "name": "we ran out of money",
+      "actors": [
+        {
+          "name": "What now?",
+          "kind": "externalSystem"
+        }
+      ],
+      "hotspots": [],
+      "pivotal": true,
+      "contextId": "settlement",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "charging-clients",
+      "type": "hotspot",
+      "name": "Charging clients?",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": null,
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "authorization-partially-cancelled",
+      "type": "domainEvent",
+      "name": "Authorization partially cancelled",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "how-do-we-ensure-funds-2",
+      "type": "hotspot",
+      "name": "How do we ensure funds?",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": true
+    },
+    {
+      "id": "place-hold",
+      "type": "command",
+      "name": "Place Hold",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": true
+    },
+    {
+      "id": "decline-authorization",
+      "type": "command",
+      "name": "Decline Authorization",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": true
+    },
+    {
+      "id": "increase-hold-amount",
+      "type": "command",
+      "name": "Increase Hold Amount",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": true
+    },
+    {
+      "id": "request-new-authorization",
+      "type": "command",
+      "name": "Request New Authorization",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": true
+    },
+    {
+      "id": "request-estimated-authorization",
+      "type": "command",
+      "name": "Request Estimated Authorization",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": true
+    },
+    {
+      "id": "request-incremental-authorization",
+      "type": "command",
+      "name": "Request Incremental Authorization",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": true
+    },
+    {
+      "id": "spending-rules-satisfied-within-time-constraint",
+      "type": "policy",
+      "name": "Spending Rules satisfied Within Time Constraint",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": true
+    },
+    {
+      "id": "funds-not-available-card-disabled-merchant-blacklisted-mcc-b",
+      "type": "policy",
+      "name": "Funds Not Available Card Disabled Merchant Blacklisted MCC Blacklisted Single Transaction Limit Exceeded Customer Balance Exceeded Team Balance Exceeded Daily Transation Cap Exceeded Total Transaction Cap Exceeded CustomPeriod Transaction Cap Exceeded Wrong Time of Day Currency Blacklisted ...",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": true
+    },
+    {
+      "id": "release-hold",
+      "type": "command",
+      "name": "Release Hold",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": true
+    },
+    {
+      "id": "exedeed-time-constraint",
+      "type": "policy",
+      "name": "Exedeed Time Constraint",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": true
+    },
+    {
+      "id": "partially-release-hold",
+      "type": "command",
+      "name": "Partially Release Hold",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": true
+    },
+    {
+      "id": "spending-rules-not-satisfied",
+      "type": "policy",
+      "name": "Spending Rules not satisfied",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": true
+    },
+    {
+      "id": "expired-hold-policy",
+      "type": "policy",
+      "name": "Expired Hold Policy",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": true
+    },
+    {
+      "id": "capture-charge",
+      "type": "command",
+      "name": "Capture Charge",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "settlement",
+      "consumedBy": [],
+      "inOwnProcess": true
+    },
+    {
+      "id": "card-disabled",
+      "type": "readModel",
+      "name": "Card Disabled",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": true,
+      "sources": []
+    },
+    {
+      "id": "spending-rules",
+      "type": "readModel",
+      "name": "Spending Rules",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": true,
+      "sources": []
+    },
+    {
+      "id": "merchant-blacklisted-mcc-blacklisted",
+      "type": "readModel",
+      "name": "Merchant Blacklisted MCC Blacklisted",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": true,
+      "sources": []
+    },
+    {
+      "id": "customer-balance-team-balance-user-balance-customer-daily-ba",
+      "type": "readModel",
+      "name": "Customer Balance Team Balance User Balance Customer Daily Balance Team Daily Balance Customer Daily Balance",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": true,
+      "sources": []
+    },
+    {
+      "id": "holds-to-expire-list",
+      "type": "readModel",
+      "name": "Holds To Expire List",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": true,
+      "sources": []
+    },
+    {
+      "id": "release-hold-policy",
+      "type": "policy",
+      "name": "Release Hold Policy",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": true
+    },
+    {
+      "id": "partial-charge-captured",
+      "type": "domainEvent",
+      "name": "Partial Charge Captured",
+      "actors": [
+        {
+          "name": "Settlement",
+          "kind": "externalSystem"
+        }
+      ],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": true
+    },
+    {
+      "id": "capture-partial-charge",
+      "type": "command",
+      "name": "Capture Partial Charge",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": true
+    },
+    {
+      "id": "spending-account-per-company-confirmed-balance-sequence-numb",
+      "type": "aggregate",
+      "name": "Spending Account (per company): confirmed balance + sequence number, open holds, reserved total, team/user/daily/period counters, decided authorization IDs",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "spending-account",
+      "type": "aggregate",
+      "name": "Spending Account",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "invariant-reserve-only-if-confirmed-balance-reserved-total-1",
+      "type": "aggregate",
+      "name": "Invariant: reserve only if confirmed balance - reserved total + $1k tolerance covers the amount",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "invariant-team-user-per-transaction-daily-and-period-limits",
+      "type": "aggregate",
+      "name": "Invariant: team, user, per-transaction, daily and period limits never exceeded",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "invariant-after-the-500ms-window-no-reservation-decline-inst",
+      "type": "aggregate",
+      "name": "Invariant: after the 500ms window, no reservation, decline instead",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "invariant-one-authorization-id-one-answer-retries-get-the-or",
+      "type": "aggregate",
+      "name": "Invariant: one authorization ID, one answer; retries get the original decision, declines included",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "invariant-each-increment-request-id-applied-once-only-to-an",
+      "type": "aggregate",
+      "name": "Invariant: each increment request ID applied once, only to an open hold",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "invariant-release-never-exceeds-the-amount-held-hold-never-b",
+      "type": "aggregate",
+      "name": "Invariant: release never exceeds the amount held; hold never below zero",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "invariant-release-after-capture-takes-settlement-s-balance-i",
+      "type": "aggregate",
+      "name": "Invariant: release after capture takes Settlement's balance in the same step; older sequence number keeps current balance",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "invariant-only-an-open-hold-can-expire-closed-hold-means-no",
+      "type": "aggregate",
+      "name": "Invariant: only an open hold can expire; closed hold means no-op",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "credit-line-repaid",
+      "type": "domainEvent",
+      "name": "Credit Line Repaid",
+      "actors": [
+        {
+          "name": "Settlement",
+          "kind": "externalSystem"
+        }
+      ],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "settlement-balance-policy",
+      "type": "policy",
+      "name": "Settlement Balance Policy",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "confirm-balance",
+      "type": "command",
+      "name": "Confirm Balance",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "settlement-balance-confirmed",
+      "type": "domainEvent",
+      "name": "Settlement Balance Confirmed",
+      "actors": [],
+      "hotspots": [
+        {
+          "text": "Gap in Settlement sequence numbers: how do we detect it and recover?",
+          "addedBy": "AI assistant"
+        }
+      ],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "headroom-company-confirmed-balance-reserved-total-1k-team-te",
+      "type": "aggregate",
+      "name": "Headroom: company = confirmed balance - reserved total + $1k; team = team limit - team counter; user = user limit - user counter; approve only if the amount fits all three",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "invariant-captured-amount-stays-on-team-and-user-counters-un",
+      "type": "aggregate",
+      "name": "Invariant: captured amount stays on team and user counters until the period resets; cancel or expiry takes it off",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "expire-hold",
+      "type": "command",
+      "name": "Expire Hold",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "capture-policy-whenever-charge-captured-release-hold-with-se",
+      "type": "policy",
+      "name": "Capture Policy: whenever Charge Captured, Release Hold with Settlement's new balance + sequence number",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "partial-capture-policy-whenever-partial-charge-captured-part",
+      "type": "policy",
+      "name": "Partial Capture Policy: whenever Partial Charge Captured, Partially Release Hold with captured amount + Settlement's new balance + sequence number",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "estimated-authorization-approved",
+      "type": "domainEvent",
+      "name": "Estimated Authorization Approved",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "authorization",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "bank",
+      "type": "externalSystem",
+      "name": "Bank",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": null,
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "bank-2",
+      "type": "externalSystem",
+      "name": "Bank",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": null,
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "bank-3",
+      "type": "externalSystem",
+      "name": "Bank",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": null,
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "merchant",
+      "type": "actor",
+      "name": "Merchant",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": null,
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "settlement",
+      "type": "externalSystem",
+      "name": "Settlement",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": null,
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "merchant-2",
+      "type": "actor",
+      "name": "Merchant",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": null,
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "settlement-2",
+      "type": "externalSystem",
+      "name": "Settlement",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": null,
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "settlement-3",
+      "type": "externalSystem",
+      "name": "Settlement",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": null,
+      "consumedBy": [],
+      "inOwnProcess": false
+    }
+  ],
+  "placements": [
+    {
+      "id": "note-1",
+      "conceptId": "charge-captured",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 2160,
+        "y": 2520
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-2",
+      "conceptId": "holds-list",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 2400,
+        "y": 2280
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-3",
+      "conceptId": "customer-got-a-spending-limit",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 10973,
+        "y": 5507
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-4",
+      "conceptId": "anomalous-velocity-detected",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 3520,
+        "y": 9107
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-5",
+      "conceptId": "too-many-holds-at-once-we-almost-ran-out-of-money",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 3813,
+        "y": 5307
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-6",
+      "conceptId": "incremental-authorization-requested",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 3027,
+        "y": 6614
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-7",
+      "conceptId": "customer-paid-their-monthly-bill",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 10973,
+        "y": 5747
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-8",
+      "conceptId": "customer-paid-late",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 11200,
+        "y": 5747
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-9",
+      "conceptId": "dispute-deadline-passed-nobody-answered",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 10493,
+        "y": 5507
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-10",
+      "conceptId": "card-reissue-ordered",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 4247,
+        "y": 9680
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-11",
+      "conceptId": "dispute-lost-we-lost-money",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 10720,
+        "y": 5507
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-12",
+      "conceptId": "chargeback-filed",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 10507,
+        "y": 6814
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-13",
+      "conceptId": "fraudster-spent-we-paid",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 10493,
+        "y": 5747
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-14",
+      "conceptId": "representment-received",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 10307,
+        "y": 6214
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-15",
+      "conceptId": "budget-created",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 3493,
+        "y": 0
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-16",
+      "conceptId": "we-paid-for-a-charge-we-never-approved",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 10720,
+        "y": 5747
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-17",
+      "conceptId": "dispute-escalated",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 10307,
+        "y": 6414
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-18",
+      "conceptId": "charge-settled",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 4510,
+        "y": 3980
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-19",
+      "conceptId": "customer-showed-up-on-a-black-list",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 10240,
+        "y": 5507
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-20",
+      "conceptId": "dispute-deadline-expired",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 10307,
+        "y": 6614
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-21",
+      "conceptId": "customer-s-id-expired",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 10240,
+        "y": 5747
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-22",
+      "conceptId": "budget-ceiling-set",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 3747,
+        "y": 0
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-23",
+      "conceptId": "dispute-resolve",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 10307,
+        "y": 6814
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-24",
+      "conceptId": "budget-ceiling-changed",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 4000,
+        "y": 0
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-25",
+      "conceptId": "subscription-payment-declined-on-dead-card",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 10707,
+        "y": 6214
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-26",
+      "conceptId": "temporary-control-requested",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 2147,
+        "y": 307
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-27",
+      "conceptId": "temporary-control-approved",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 2400,
+        "y": 307
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-28",
+      "conceptId": "temporary-control-rejected",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 2653,
+        "y": 307
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-29",
+      "conceptId": "dispute-raised-by-network",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 12587,
+        "y": 7187
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-30",
+      "conceptId": "temporary-control-activated",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 2907,
+        "y": 307
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-31",
+      "conceptId": "dispute-opened",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 4737,
+        "y": 3427
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-32",
+      "conceptId": "temporary-control-expired",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 4520,
+        "y": 0
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-33",
+      "conceptId": "dispute-resolved",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 4990,
+        "y": 3427
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-34",
+      "conceptId": "temporary-control-revoked",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 4773,
+        "y": 0
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-35",
+      "conceptId": "authorization-timed-out",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 3487,
+        "y": 7240
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-36",
+      "conceptId": "period-limit-set",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 3507,
+        "y": 254
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-37",
+      "conceptId": "hold-expired",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 3487,
+        "y": 7560
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-38",
+      "conceptId": "hold-fully-released",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 3687,
+        "y": 7160
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-39",
+      "conceptId": "period-limit-changed",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 3760,
+        "y": 254
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-40",
+      "conceptId": "per-transaction-cap-set",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 4013,
+        "y": 254
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-41",
+      "conceptId": "credit-line-repayed",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 12707,
+        "y": 5587
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-42",
+      "conceptId": "prepaid-funds-added",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 12253,
+        "y": 5874
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-43",
+      "conceptId": "reconciliation-opened",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 4283,
+        "y": 3980
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-44",
+      "conceptId": "credit-card-frozen",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 13333,
+        "y": 7160
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-45",
+      "conceptId": "card-locked-to-merchant",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 4267,
+        "y": 254
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-46",
+      "conceptId": "credit-card-unfrozen",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 13547,
+        "y": 7160
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-47",
+      "conceptId": "credit-card-closed",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 2373,
+        "y": 6707
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-48",
+      "conceptId": "reconciliation-blocked",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 5217,
+        "y": 4092
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-49",
+      "conceptId": "credit-card-expired",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 13760,
+        "y": 6947
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-50",
+      "conceptId": "credit-card-rolled-to-a-new-number",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 13760,
+        "y": 7160
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-51",
+      "conceptId": "credit-card-reissued",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 13973,
+        "y": 6947
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-52",
+      "conceptId": "missing-receipt-reported",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 4963,
+        "y": 4334
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-53",
+      "conceptId": "receipt-submitted",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 4510,
+        "y": 3744
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-54",
+      "conceptId": "transaction-captured",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 12800,
+        "y": 6974
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-55",
+      "conceptId": "spend-control-removed",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 4520,
+        "y": 254
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-56",
+      "conceptId": "merchant-categories-allowed",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 4773,
+        "y": 254
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-57",
+      "conceptId": "receipt-matched",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 4737,
+        "y": 3850
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-58",
+      "conceptId": "merchant-categories-blocked",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 5027,
+        "y": 254
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-59",
+      "conceptId": "authorization-approved",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 12800,
+        "y": 6547
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-60",
+      "conceptId": "time-of-day-rule-set",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 3507,
+        "y": 507
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-61",
+      "conceptId": "period-closed",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 5800,
+        "y": 3850
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-62",
+      "conceptId": "hold-expired",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 13013,
+        "y": 6547
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-63",
+      "conceptId": "hold-partially-released",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 3687,
+        "y": 7840
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-64",
+      "conceptId": "hold-placed",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 13013,
+        "y": 6760
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-65",
+      "conceptId": "charge-gl-coded",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 4963,
+        "y": 3850
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-66",
+      "conceptId": "velocity-rule-set",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 3760,
+        "y": 507
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-67",
+      "conceptId": "chargeback-received",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 12800,
+        "y": 7187
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-68",
+      "conceptId": "period-exported",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 6027,
+        "y": 3850
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-69",
+      "conceptId": "receipt-submission-delayed",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 4737,
+        "y": 4180
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-70",
+      "conceptId": "budget-period-reset",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 4253,
+        "y": 0
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-71",
+      "conceptId": "where-customers-come-from",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 213,
+        "y": 6134
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-72",
+      "conceptId": "estimated-authorization-requested",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 3027,
+        "y": 6214
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-73",
+      "conceptId": "money-funded-into-team-budgets",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 12507,
+        "y": 5874
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-74",
+      "conceptId": "incremental-authorization-approved",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 3587,
+        "y": 6614
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-75",
+      "conceptId": "authorization-declined",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 3587,
+        "y": 6400
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-76",
+      "conceptId": "hold-placed",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 3813,
+        "y": 6000
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-77",
+      "conceptId": "hold-amount-increased",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 3813,
+        "y": 6614
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-78",
+      "conceptId": "new-authorization-requested",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 3027,
+        "y": 6000
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-79",
+      "conceptId": "new-authorization-approved",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 3587,
+        "y": 6000
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-80",
+      "conceptId": "charge-captured",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 4520,
+        "y": 5987
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-81",
+      "conceptId": "funds-transfer-requested",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 4747,
+        "y": 5880
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-82",
+      "conceptId": "how-do-we-ensure-funds",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 3813,
+        "y": 5787
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-83",
+      "conceptId": "partial-capture-received",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 4298.39990234375,
+        "y": 5656
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-84",
+      "conceptId": "funds-settled",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 5207,
+        "y": 5707
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-85",
+      "conceptId": "funding-line-drawn-down",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 4747,
+        "y": 6667
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-86",
+      "conceptId": "clearing-exceeded-authorization",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 4720,
+        "y": 7147
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-87",
+      "conceptId": "held-funds-returned",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 12440,
+        "y": 5587
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-88",
+      "conceptId": "clearing-requested-batch",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 3613,
+        "y": 4614
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-89",
+      "conceptId": "charge-requested",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 4283,
+        "y": 5987
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-90",
+      "conceptId": "credit-line-drawned",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 4747,
+        "y": 6880
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-91",
+      "conceptId": "authorization-cancelled",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 3487,
+        "y": 7040
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-92",
+      "conceptId": "funds-transfer-declined",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 5060,
+        "y": 7920
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-93",
+      "conceptId": "disputed-amount-clawed-back",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 12187,
+        "y": 5354
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-94",
+      "conceptId": "refund-posted",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 12440,
+        "y": 5354
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-95",
+      "conceptId": "reversal-posted",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 12187,
+        "y": 5587
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-96",
+      "conceptId": "hold-released",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 4747,
+        "y": 6280
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-97",
+      "conceptId": "cycle-repaid",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 6320,
+        "y": 4360
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-98",
+      "conceptId": "statement-added-to-period",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 5433,
+        "y": 5707
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-99",
+      "conceptId": "we-almost-ran-out-of-money-notification-received",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 4840,
+        "y": 5440
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-100",
+      "conceptId": "exception-requested",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 3507,
+        "y": 760
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-101",
+      "conceptId": "charge-recorded-in-gl",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 5217,
+        "y": 3850
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-102",
+      "conceptId": "receipt-reminder-sent",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 4963,
+        "y": 4092
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-103",
+      "conceptId": "reconciliation-closed",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 5508,
+        "y": 4017
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-104",
+      "conceptId": "budget-period-reset",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 4013,
+        "y": 507
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-105",
+      "conceptId": "clearing-exceeded-authorization",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 4510,
+        "y": 4217
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-106",
+      "conceptId": "card-requested",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 2320,
+        "y": 5974
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-107",
+      "conceptId": "card-issued",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 2560,
+        "y": 5974
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-108",
+      "conceptId": "virtual-credit-card-issued",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 2560,
+        "y": 6200
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-109",
+      "conceptId": "physical-credit-card-mailed",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 2560,
+        "y": 6414
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-110",
+      "conceptId": "credit-card-enabled",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 2760,
+        "y": 5040
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-111",
+      "conceptId": "card-frozen",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 3753,
+        "y": 9107
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-112",
+      "conceptId": "authorization-requested",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 3287,
+        "y": 8987
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-113",
+      "conceptId": "authorization-declined",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 3287,
+        "y": 9214
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-114",
+      "conceptId": "card-unfrozen",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 4247,
+        "y": 9107
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-115",
+      "conceptId": "card-blocked",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 3753,
+        "y": 9680
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-116",
+      "conceptId": "what-s-the-cost-of-this-process",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 3467,
+        "y": 8728
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-117",
+      "conceptId": "spending-rule-created",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 4483,
+        "y": 1907
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-118",
+      "conceptId": "spending-rule-approved",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 4737,
+        "y": 1790
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-119",
+      "conceptId": "spending-rule-enabled",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 4737,
+        "y": 2020
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-120",
+      "conceptId": "spending-rule-disabled",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 4737,
+        "y": 2250
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-121",
+      "conceptId": "spending-rule-updated",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 4737,
+        "y": 1560
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-122",
+      "conceptId": "refund-process",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 5740,
+        "y": 5707
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-123",
+      "conceptId": "we-ran-out-of-money",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 5287,
+        "y": 7920
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-124",
+      "conceptId": "charging-clients",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 6280,
+        "y": 3850
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-125",
+      "conceptId": "authorization-partially-cancelled",
+      "levelBoardId": "big-picture",
+      "position": {
+        "x": 3487,
+        "y": 7840
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-126",
+      "conceptId": "too-many-holds-at-once-we-almost-ran-out-of-money",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 4720,
+        "y": 100
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-127",
+      "conceptId": "incremental-authorization-requested",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 3527,
+        "y": 1940
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-128",
+      "conceptId": "hold-expired",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 3326,
+        "y": 3210
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-129",
+      "conceptId": "hold-partially-released",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 3931.4473693600908,
+        "y": 3752.0415433282888
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-130",
+      "conceptId": "estimated-authorization-requested",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 3087,
+        "y": 1727
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-131",
+      "conceptId": "incremental-authorization-approved",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 4720,
+        "y": 1927
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-132",
+      "conceptId": "authorization-declined",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 4520,
+        "y": 2394
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-133",
+      "conceptId": "hold-placed",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 4518.39990234375,
+        "y": 1485.4000244140625
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-134",
+      "conceptId": "hold-amount-increased",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 4520,
+        "y": 1927
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-135",
+      "conceptId": "new-authorization-requested",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 3527,
+        "y": 1500
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-136",
+      "conceptId": "new-authorization-approved",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 4716.7998046875,
+        "y": 1487
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-137",
+      "conceptId": "how-do-we-ensure-funds-2",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 5213,
+        "y": 100
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-138",
+      "conceptId": "place-hold",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 4320,
+        "y": 1487
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-139",
+      "conceptId": "decline-authorization",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 4320,
+        "y": 2394
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-140",
+      "conceptId": "increase-hold-amount",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 4320,
+        "y": 1927
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-141",
+      "conceptId": "request-new-authorization",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 3327,
+        "y": 1500
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-142",
+      "conceptId": "request-estimated-authorization",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 2887,
+        "y": 1727
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-143",
+      "conceptId": "request-incremental-authorization",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 3327,
+        "y": 1940
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-145",
+      "conceptId": "funds-not-available-card-disabled-merchant-blacklisted-mcc-b",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 0,
+        "y": 4754
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-146",
+      "conceptId": "release-hold",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 3762,
+        "y": 2874
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-147",
+      "conceptId": "exedeed-time-constraint",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 3903,
+        "y": 2494
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-148",
+      "conceptId": "hold-released",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 3962,
+        "y": 2874
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-149",
+      "conceptId": "partially-release-hold",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 3731.4473693600908,
+        "y": 3752.0415433282888
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-150",
+      "conceptId": "spending-rules-not-satisfied",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 3903,
+        "y": 2294
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-151",
+      "conceptId": "spending-rules-satisfied-within-time-constraint",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 3903,
+        "y": 1927
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-152",
+      "conceptId": "expired-hold-policy",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 3530,
+        "y": 3210
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-153",
+      "conceptId": "funds-transfer-requested",
+      "levelBoardId": "settlement",
+      "position": {
+        "x": 8420,
+        "y": 1887
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-154",
+      "conceptId": "partial-capture-received",
+      "levelBoardId": "settlement",
+      "position": {
+        "x": 7733,
+        "y": 1820
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-155",
+      "conceptId": "funding-line-drawn-down",
+      "levelBoardId": "settlement",
+      "position": {
+        "x": 8100,
+        "y": 2807
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-156",
+      "conceptId": "clearing-exceeded-authorization",
+      "levelBoardId": "settlement",
+      "position": {
+        "x": 8073,
+        "y": 3287
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-157",
+      "conceptId": "charge-captured",
+      "levelBoardId": "settlement",
+      "position": {
+        "x": 7600,
+        "y": 2120
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-158",
+      "conceptId": "credit-line-drawned",
+      "levelBoardId": "settlement",
+      "position": {
+        "x": 8100,
+        "y": 3020
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-159",
+      "conceptId": "hold-released",
+      "levelBoardId": "settlement",
+      "position": {
+        "x": 8100,
+        "y": 2420
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-160",
+      "conceptId": "we-almost-ran-out-of-money-notification-received",
+      "levelBoardId": "settlement",
+      "position": {
+        "x": 8193,
+        "y": 1580
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-161",
+      "conceptId": "capture-charge",
+      "levelBoardId": "settlement",
+      "position": {
+        "x": 7400,
+        "y": 2120
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-163",
+      "conceptId": "card-disabled",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 3903,
+        "y": 887
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-164",
+      "conceptId": "spending-rules",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 3904,
+        "y": 687
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-165",
+      "conceptId": "merchant-blacklisted-mcc-blacklisted",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 3903,
+        "y": 1087
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-166",
+      "conceptId": "customer-balance-team-balance-user-balance-customer-daily-ba",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 3903,
+        "y": 1280
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-167",
+      "conceptId": "holds-list",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 3101.6647125025484,
+        "y": 2557.711404129457
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-168",
+      "conceptId": "holds-to-expire-list",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 3529.3446,
+        "y": 3008.9661
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-169",
+      "conceptId": "release-hold-policy",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 3533,
+        "y": 2764
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-170",
+      "conceptId": "capture-charge",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 3106.344625,
+        "y": 2770
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-171",
+      "conceptId": "hold-expired",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 3360,
+        "y": 3000
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-172",
+      "conceptId": "incremental-authorization-approved",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 3600,
+        "y": 2040
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-173",
+      "conceptId": "authorization-declined",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 3360,
+        "y": 2280
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-174",
+      "conceptId": "hold-placed",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 3360,
+        "y": 1080
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-175",
+      "conceptId": "hold-amount-increased",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 3360,
+        "y": 2040
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-176",
+      "conceptId": "new-authorization-approved",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 3600,
+        "y": 1080
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-177",
+      "conceptId": "request-new-authorization",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 2640,
+        "y": 1080
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-178",
+      "conceptId": "request-estimated-authorization",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 2640,
+        "y": 1560
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-179",
+      "conceptId": "request-incremental-authorization",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 2640,
+        "y": 2040
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-180",
+      "conceptId": "release-hold",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 2640,
+        "y": 2520
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-181",
+      "conceptId": "hold-released",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 3360,
+        "y": 2520
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-182",
+      "conceptId": "card-disabled",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 3100,
+        "y": 400
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-183",
+      "conceptId": "spending-rules",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 3100,
+        "y": 200
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-184",
+      "conceptId": "merchant-blacklisted-mcc-blacklisted",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 3100,
+        "y": 600
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-185",
+      "conceptId": "holds-to-expire-list",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 2400,
+        "y": 2760
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-186",
+      "conceptId": "authorization-declined",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 3356.723125,
+        "y": 1800
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-187",
+      "conceptId": "partial-charge-captured",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 3296.955545001616,
+        "y": 3757.3402800943604
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-188",
+      "conceptId": "holds-list",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 3095.112081862639,
+        "y": 3545.4328326048962
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-189",
+      "conceptId": "release-hold-policy",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 3522.955545001616,
+        "y": 3754.3402800943604
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-190",
+      "conceptId": "capture-partial-charge",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 3096.955545001616,
+        "y": 3760.3402800943604
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-191",
+      "conceptId": "spending-account-per-company-confirmed-balance-sequence-numb",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 3120.0538018894886,
+        "y": 1080.8729893894888
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-192",
+      "conceptId": "spending-account",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 3120,
+        "y": 1560
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-193",
+      "conceptId": "spending-account",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 3120,
+        "y": 2040
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-194",
+      "conceptId": "spending-account",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 3120,
+        "y": 2520
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-195",
+      "conceptId": "invariant-reserve-only-if-confirmed-balance-reserved-total-1",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 4080,
+        "y": 1080
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-196",
+      "conceptId": "invariant-team-user-per-transaction-daily-and-period-limits",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 4080,
+        "y": 1320
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-197",
+      "conceptId": "invariant-after-the-500ms-window-no-reservation-decline-inst",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 4080,
+        "y": 1560
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-198",
+      "conceptId": "invariant-one-authorization-id-one-answer-retries-get-the-or",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 4080,
+        "y": 1800
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-199",
+      "conceptId": "invariant-each-increment-request-id-applied-once-only-to-an",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 4080,
+        "y": 2040
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-200",
+      "conceptId": "invariant-release-never-exceeds-the-amount-held-hold-never-b",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 4080,
+        "y": 2280
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-201",
+      "conceptId": "invariant-release-after-capture-takes-settlement-s-balance-i",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 4080,
+        "y": 2520
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-202",
+      "conceptId": "invariant-only-an-open-hold-can-expire-closed-hold-means-no",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 4080,
+        "y": 2760
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-203",
+      "conceptId": "funds-settled",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 2160,
+        "y": 3720
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-204",
+      "conceptId": "prepaid-funds-added",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 2157.95203125,
+        "y": 3958.9759375
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-205",
+      "conceptId": "credit-line-repaid",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 2160,
+        "y": 4200
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-206",
+      "conceptId": "reversal-posted",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 2160,
+        "y": 4440
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-207",
+      "conceptId": "disputed-amount-clawed-back",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 2160,
+        "y": 4683.199951171875
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-208",
+      "conceptId": "settlement-balance-policy",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 2400,
+        "y": 3720
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-209",
+      "conceptId": "confirm-balance",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 2640,
+        "y": 3720
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-210",
+      "conceptId": "spending-account",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 3120,
+        "y": 3720
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-211",
+      "conceptId": "settlement-balance-confirmed",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 3360,
+        "y": 3720
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-212",
+      "conceptId": "headroom-company-confirmed-balance-reserved-total-1k-team-te",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 4080,
+        "y": 3000
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-213",
+      "conceptId": "invariant-captured-amount-stays-on-team-and-user-counters-un",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 4080,
+        "y": 3240
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-214",
+      "conceptId": "expire-hold",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 2640,
+        "y": 3000
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-215",
+      "conceptId": "spending-account",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 3120,
+        "y": 3000
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-216",
+      "conceptId": "capture-policy-whenever-charge-captured-release-hold-with-se",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 2400,
+        "y": 2520
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-217",
+      "conceptId": "partial-charge-captured",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 2160,
+        "y": 3240
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-218",
+      "conceptId": "partial-capture-policy-whenever-partial-charge-captured-part",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 2400,
+        "y": 3240
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-219",
+      "conceptId": "partially-release-hold",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 2640,
+        "y": 3240
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-220",
+      "conceptId": "spending-account",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 3120,
+        "y": 3240
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-221",
+      "conceptId": "hold-partially-released",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 3360,
+        "y": 3240
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-222",
+      "conceptId": "hold-placed",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 3360,
+        "y": 1560.8191875
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-223",
+      "conceptId": "estimated-authorization-approved",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 3600,
+        "y": 1560
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-224",
+      "conceptId": "authorization-declined",
+      "levelBoardId": "design:authorization",
+      "position": {
+        "x": 3360,
+        "y": 1320
+      },
+      "addedBy": null
+    },
+    {
+      "id": "079ae33b-ee11-495c-9662-cd21cd4a2223",
+      "conceptId": "exception-requested",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 3467.68138359375,
+        "y": 2468.2902750000003
+      },
+      "addedBy": null
+    },
+    {
+      "id": "42b0b5c3-cee2-4399-b2a1-4da51f57b505",
+      "conceptId": "charge-captured",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 3316.6208835937505,
+        "y": 2775.6540750000004
+      },
+      "addedBy": null
+    },
+    {
+      "id": "828c9cdc-424d-41c3-9915-131d2bcd01bc",
+      "conceptId": "spending-rules-satisfied-within-time-constraint",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 3902.424,
+        "y": 1494.705625
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-141-issuer-0",
+      "conceptId": "bank",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 3117,
+        "y": 1556
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-142-issuer-0",
+      "conceptId": "bank-2",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 2677,
+        "y": 1783
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-143-issuer-0",
+      "conceptId": "bank-3",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 3117,
+        "y": 1996
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-161-issuer-0",
+      "conceptId": "merchant",
+      "levelBoardId": "settlement",
+      "position": {
+        "x": 7190,
+        "y": 2176
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-161-issuer-1",
+      "conceptId": "settlement",
+      "levelBoardId": "settlement",
+      "position": {
+        "x": 7190,
+        "y": 2416
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-170-issuer-0",
+      "conceptId": "merchant-2",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 2896.344625,
+        "y": 2826
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-170-issuer-1",
+      "conceptId": "settlement-2",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 2896.344625,
+        "y": 3066
+      },
+      "addedBy": null
+    },
+    {
+      "id": "note-190-issuer-0",
+      "conceptId": "settlement-3",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 2886.955545001616,
+        "y": 3816.3402800943604
+      },
+      "addedBy": null
+    }
+  ],
+  "edgeOverrides": [
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-204",
+      "to": "note-208",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-205",
+      "to": "note-208",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-206",
+      "to": "note-208",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-207",
+      "to": "note-208",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-191",
+      "to": "note-176",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-192",
+      "to": "note-223",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-193",
+      "to": "note-172",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-195",
+      "to": "note-191",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-196",
+      "to": "note-191",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-197",
+      "to": "note-191",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-198",
+      "to": "note-191",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-199",
+      "to": "note-191",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-200",
+      "to": "note-191",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-201",
+      "to": "note-191",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-202",
+      "to": "note-191",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-212",
+      "to": "note-191",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-213",
+      "to": "note-191",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-183",
+      "to": "note-177",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-183",
+      "to": "note-178",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-183",
+      "to": "note-179",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-182",
+      "to": "note-177",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-182",
+      "to": "note-178",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-182",
+      "to": "note-179",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-184",
+      "to": "note-177",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-184",
+      "to": "note-178",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-184",
+      "to": "note-179",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "authorization",
+      "from": "note-141-issuer-0",
+      "to": "note-141",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "authorization",
+      "from": "note-142-issuer-0",
+      "to": "note-142",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "authorization",
+      "from": "note-143-issuer-0",
+      "to": "note-143",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "settlement",
+      "from": "note-161-issuer-0",
+      "to": "note-161",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "settlement",
+      "from": "note-161-issuer-1",
+      "to": "note-161",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "authorization",
+      "from": "note-170-issuer-0",
+      "to": "note-170",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "authorization",
+      "from": "note-170-issuer-1",
+      "to": "note-170",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "authorization",
+      "from": "note-190-issuer-0",
+      "to": "note-190",
+      "kind": "added"
+    }
+  ],
+  "relationships": [],
+  "deploymentUnits": [],
+  "edges": [
+    {
+      "levelBoardId": "authorization",
+      "from": "note-141-issuer-0",
+      "to": "note-141"
+    },
+    {
+      "levelBoardId": "authorization",
+      "from": "note-142-issuer-0",
+      "to": "note-142"
+    },
+    {
+      "levelBoardId": "authorization",
+      "from": "note-143-issuer-0",
+      "to": "note-143"
+    },
+    {
+      "levelBoardId": "authorization",
+      "from": "note-170-issuer-0",
+      "to": "note-170"
+    },
+    {
+      "levelBoardId": "authorization",
+      "from": "note-170-issuer-1",
+      "to": "note-170"
+    },
+    {
+      "levelBoardId": "authorization",
+      "from": "note-190-issuer-0",
+      "to": "note-190"
+    },
+    {
+      "levelBoardId": "settlement",
+      "from": "note-161-issuer-0",
+      "to": "note-161"
+    },
+    {
+      "levelBoardId": "settlement",
+      "from": "note-161-issuer-1",
+      "to": "note-161"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-204",
+      "to": "note-208"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-205",
+      "to": "note-208"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-206",
+      "to": "note-208"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-207",
+      "to": "note-208"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-191",
+      "to": "note-176"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-192",
+      "to": "note-223"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-193",
+      "to": "note-172"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-195",
+      "to": "note-191"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-196",
+      "to": "note-191"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-197",
+      "to": "note-191"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-198",
+      "to": "note-191"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-199",
+      "to": "note-191"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-200",
+      "to": "note-191"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-201",
+      "to": "note-191"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-202",
+      "to": "note-191"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-212",
+      "to": "note-191"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-213",
+      "to": "note-191"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-183",
+      "to": "note-177"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-183",
+      "to": "note-178"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-183",
+      "to": "note-179"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-182",
+      "to": "note-177"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-182",
+      "to": "note-178"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-182",
+      "to": "note-179"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-184",
+      "to": "note-177"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-184",
+      "to": "note-178"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-184",
+      "to": "note-179"
+    }
+  ],
+  "contextMap": [
+    {
+      "contextIds": [
+        "authorization",
+        "spend-control"
+      ],
+      "kind": "upstreamDownstream",
+      "upstreamId": null,
+      "upstreamRoles": [],
+      "downstreamRole": null,
+      "communication": null,
+      "upstream": "spend-control",
+      "crossings": [
+        {
+          "producer": "spend-control",
+          "consumer": "authorization",
+          "events": [
+            "exception-requested"
+          ]
+        }
+      ]
+    },
+    {
+      "contextIds": [
+        "authorization",
+        "settlement"
+      ],
+      "kind": "upstreamDownstream",
+      "upstreamId": null,
+      "upstreamRoles": [],
+      "downstreamRole": null,
+      "communication": null,
+      "upstream": "settlement",
+      "crossings": [
+        {
+          "producer": "settlement",
+          "consumer": "authorization",
+          "events": [
+            "charge-captured",
+            "hold-released"
+          ]
+        }
+      ]
+    }
+  ],
+  "texts": [
+    {
+      "text": "bank context (other system)",
+      "position": {
+        "x": 1680.199951171875,
+        "y": 1657.2000122070312
+      },
+      "style": {
+        "size": "medium",
+        "color": "purple",
+        "bold": true
+      },
+      "levelBoardId": "design:authorization"
+    }
+  ],
+  "swimlanes": []
+}

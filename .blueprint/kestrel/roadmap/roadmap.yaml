@@ -1,0 +1,9 @@
+type: roadmap
+productName: kestrel
+version: '1.0'
+last_updated: '2026-10-26'
+title: Kestrel Product Roadmap
+description: >
+  Roadmap for Kestrel, the corporate-card domain explored with the Event
+  Storming Tool.
+epics: []

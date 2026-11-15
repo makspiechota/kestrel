@@ -1,0 +1,405 @@
+specification {
+  element system {
+    style {
+      shape rectangle
+      color slate
+    }
+  }
+  element layer {
+    style {
+      shape rectangle
+      color slate
+    }
+  }
+  element generated {
+    style {
+      shape rectangle
+      color indigo
+    }
+  }
+  element editable {
+    style {
+      shape rectangle
+      color green
+    }
+  }
+  element wildcard {
+    style {
+      shape rectangle
+      color gray
+    }
+  }
+  tag anything
+  tag proposed {
+    color #f59e0b
+  }
+  tag proposal-delete {
+    color #ef4444
+  }
+}
+
+model {
+  system kestrel 'Kestrel' {
+    metadata {
+      governRoot 'src'
+    }
+    editable compositionRoot 'Composition root' {
+      metadata {
+        folder 'src'
+      }
+    }
+    wildcard anything 'Anything' {
+      #anything
+    }
+    generated application 'Application' {
+      metadata {
+        file 'src/dogma/kestrel.ts'
+      }
+    }
+    generated generatedContracts 'Published contracts' {
+      metadata {
+        file 'src/dogma/contracts.ts'
+      }
+    }
+    layer spendControl 'Spend Control' {
+      generated context 'Context declaration' {
+        metadata {
+          file 'src/dogma/spend-control/spend-control.context.ts'
+        }
+      }
+      generated facade 'Facade' {
+        metadata {
+          file 'src/dogma/spend-control/spend-control.facade.ts'
+        }
+      }
+      generated dependencies 'Dependencies' {
+        metadata {
+          file 'src/dogma/spend-control/spend-control.dependencies.ts'
+        }
+      }
+      generated generatedDomain 'Domain types' {
+        metadata {
+          folder 'src/dogma/spend-control/domain'
+        }
+      }
+      generated generatedApplication 'Application types' {
+        metadata {
+          folder 'src/dogma/spend-control/application'
+        }
+      }
+      editable schema 'Schema' {
+        metadata {
+          folder 'src/spend-control/schema'
+        }
+      }
+    }
+    layer accounting 'Accounting' {
+      generated context 'Context declaration' {
+        metadata {
+          file 'src/dogma/accounting/accounting.context.ts'
+        }
+      }
+      generated facade 'Facade' {
+        metadata {
+          file 'src/dogma/accounting/accounting.facade.ts'
+        }
+      }
+      generated dependencies 'Dependencies' {
+        metadata {
+          file 'src/dogma/accounting/accounting.dependencies.ts'
+        }
+      }
+      generated generatedDomain 'Domain types' {
+        metadata {
+          folder 'src/dogma/accounting/domain'
+        }
+      }
+      generated generatedApplication 'Application types' {
+        metadata {
+          folder 'src/dogma/accounting/application'
+        }
+      }
+      editable schema 'Schema' {
+        metadata {
+          folder 'src/accounting/schema'
+        }
+      }
+    }
+    layer cardManagement 'Card Management' {
+      generated context 'Context declaration' {
+        metadata {
+          file 'src/dogma/card-management/card-management.context.ts'
+        }
+      }
+      generated facade 'Facade' {
+        metadata {
+          file 'src/dogma/card-management/card-management.facade.ts'
+        }
+      }
+      generated dependencies 'Dependencies' {
+        metadata {
+          file 'src/dogma/card-management/card-management.dependencies.ts'
+        }
+      }
+      generated generatedDomain 'Domain types' {
+        metadata {
+          folder 'src/dogma/card-management/domain'
+        }
+      }
+      generated generatedApplication 'Application types' {
+        metadata {
+          folder 'src/dogma/card-management/application'
+        }
+      }
+      editable schema 'Schema' {
+        metadata {
+          folder 'src/card-management/schema'
+        }
+      }
+    }
+    layer authorization 'Authorization' {
+      generated context 'Context declaration' {
+        metadata {
+          file 'src/dogma/authorization/authorization.context.ts'
+        }
+      }
+      generated facade 'Facade' {
+        metadata {
+          file 'src/dogma/authorization/authorization.facade.ts'
+        }
+      }
+      generated dependencies 'Dependencies' {
+        metadata {
+          file 'src/dogma/authorization/authorization.dependencies.ts'
+        }
+      }
+      generated generatedDomain 'Domain types' {
+        metadata {
+          folder 'src/dogma/authorization/domain'
+        }
+      }
+      generated generatedApplication 'Application types' {
+        metadata {
+          folder 'src/dogma/authorization/application'
+        }
+      }
+      editable schema 'Schema' {
+        metadata {
+          folder 'src/authorization/schema'
+        }
+      }
+      editable domain 'Domain' {
+        metadata {
+          folder 'src/authorization/domain'
+        }
+      }
+      editable application 'Application' {
+        metadata {
+          folder 'src/authorization/application'
+        }
+      }
+    }
+    layer settlement 'Settlement' {
+      generated context 'Context declaration' {
+        metadata {
+          file 'src/dogma/settlement/settlement.context.ts'
+        }
+      }
+      generated facade 'Facade' {
+        metadata {
+          file 'src/dogma/settlement/settlement.facade.ts'
+        }
+      }
+      generated dependencies 'Dependencies' {
+        metadata {
+          file 'src/dogma/settlement/settlement.dependencies.ts'
+        }
+      }
+      generated generatedDomain 'Domain types' {
+        metadata {
+          folder 'src/dogma/settlement/domain'
+        }
+      }
+      generated generatedApplication 'Application types' {
+        metadata {
+          folder 'src/dogma/settlement/application'
+        }
+      }
+      editable schema 'Schema' {
+        metadata {
+          folder 'src/settlement/schema'
+        }
+      }
+      editable application 'Application' {
+        metadata {
+          folder 'src/settlement/application'
+        }
+      }
+    }
+    layer fraudDetection 'Fraud Detection' {
+      generated context 'Context declaration' {
+        metadata {
+          file 'src/dogma/fraud-detection/fraud-detection.context.ts'
+        }
+      }
+      generated facade 'Facade' {
+        metadata {
+          file 'src/dogma/fraud-detection/fraud-detection.facade.ts'
+        }
+      }
+      generated dependencies 'Dependencies' {
+        metadata {
+          file 'src/dogma/fraud-detection/fraud-detection.dependencies.ts'
+        }
+      }
+      generated generatedDomain 'Domain types' {
+        metadata {
+          folder 'src/dogma/fraud-detection/domain'
+        }
+      }
+      generated generatedApplication 'Application types' {
+        metadata {
+          folder 'src/dogma/fraud-detection/application'
+        }
+      }
+      editable schema 'Schema' {
+        metadata {
+          folder 'src/fraud-detection/schema'
+        }
+      }
+    }
+  }
+
+  kestrel.compositionRoot -> kestrel.anything
+  kestrel.application -> kestrel.spendControl.context
+  kestrel.application -> kestrel.spendControl.dependencies
+  kestrel.application -> kestrel.accounting.context
+  kestrel.application -> kestrel.accounting.dependencies
+  kestrel.application -> kestrel.cardManagement.context
+  kestrel.application -> kestrel.cardManagement.dependencies
+  kestrel.application -> kestrel.authorization.context
+  kestrel.application -> kestrel.authorization.dependencies
+  kestrel.application -> kestrel.settlement.context
+  kestrel.application -> kestrel.settlement.dependencies
+  kestrel.application -> kestrel.fraudDetection.context
+  kestrel.application -> kestrel.fraudDetection.dependencies
+  kestrel.spendControl.generatedDomain -> kestrel.spendControl.schema
+  kestrel.spendControl.generatedApplication -> kestrel.spendControl.dependencies
+  kestrel.spendControl.generatedApplication -> kestrel.spendControl.generatedDomain
+  kestrel.spendControl.generatedApplication -> kestrel.spendControl.schema
+  kestrel.spendControl.dependencies -> kestrel.spendControl.generatedApplication
+  kestrel.spendControl.dependencies -> kestrel.spendControl.generatedDomain
+  kestrel.spendControl.dependencies -> kestrel.generatedContracts
+  kestrel.spendControl.facade -> kestrel.spendControl.generatedApplication
+  kestrel.spendControl.context -> kestrel.spendControl.generatedApplication
+  kestrel.spendControl.context -> kestrel.spendControl.dependencies
+  kestrel.spendControl.context -> kestrel.spendControl.facade
+  kestrel.accounting.generatedDomain -> kestrel.accounting.schema
+  kestrel.accounting.generatedApplication -> kestrel.accounting.dependencies
+  kestrel.accounting.generatedApplication -> kestrel.accounting.generatedDomain
+  kestrel.accounting.generatedApplication -> kestrel.accounting.schema
+  kestrel.accounting.dependencies -> kestrel.accounting.generatedApplication
+  kestrel.accounting.dependencies -> kestrel.accounting.generatedDomain
+  kestrel.accounting.dependencies -> kestrel.generatedContracts
+  kestrel.accounting.facade -> kestrel.accounting.generatedApplication
+  kestrel.accounting.context -> kestrel.accounting.generatedApplication
+  kestrel.accounting.context -> kestrel.accounting.dependencies
+  kestrel.accounting.context -> kestrel.accounting.facade
+  kestrel.cardManagement.generatedDomain -> kestrel.cardManagement.schema
+  kestrel.cardManagement.generatedApplication -> kestrel.cardManagement.dependencies
+  kestrel.cardManagement.generatedApplication -> kestrel.cardManagement.generatedDomain
+  kestrel.cardManagement.generatedApplication -> kestrel.cardManagement.schema
+  kestrel.cardManagement.dependencies -> kestrel.cardManagement.generatedApplication
+  kestrel.cardManagement.dependencies -> kestrel.cardManagement.generatedDomain
+  kestrel.cardManagement.dependencies -> kestrel.generatedContracts
+  kestrel.cardManagement.facade -> kestrel.cardManagement.generatedApplication
+  kestrel.cardManagement.context -> kestrel.cardManagement.generatedApplication
+  kestrel.cardManagement.context -> kestrel.cardManagement.dependencies
+  kestrel.cardManagement.context -> kestrel.cardManagement.facade
+  kestrel.authorization.generatedDomain -> kestrel.authorization.schema
+  kestrel.authorization.generatedDomain -> kestrel.authorization.domain
+  kestrel.authorization.domain -> kestrel.authorization.generatedDomain
+  kestrel.authorization.domain -> kestrel.authorization.schema
+  kestrel.authorization.generatedApplication -> kestrel.authorization.dependencies
+  kestrel.authorization.generatedApplication -> kestrel.authorization.generatedDomain
+  kestrel.authorization.generatedApplication -> kestrel.authorization.schema
+  kestrel.authorization.generatedApplication -> kestrel.authorization.application
+  kestrel.authorization.application -> kestrel.authorization.generatedApplication
+  kestrel.authorization.application -> kestrel.authorization.dependencies
+  kestrel.authorization.application -> kestrel.authorization.generatedDomain
+  kestrel.authorization.application -> kestrel.authorization.domain
+  kestrel.authorization.application -> kestrel.authorization.schema
+  kestrel.authorization.application -> kestrel.generatedContracts
+  kestrel.authorization.dependencies -> kestrel.authorization.generatedApplication
+  kestrel.authorization.dependencies -> kestrel.authorization.generatedDomain
+  kestrel.authorization.dependencies -> kestrel.generatedContracts
+  kestrel.authorization.facade -> kestrel.authorization.generatedApplication
+  kestrel.authorization.context -> kestrel.authorization.generatedApplication
+  kestrel.authorization.context -> kestrel.authorization.dependencies
+  kestrel.authorization.context -> kestrel.authorization.facade
+  kestrel.settlement.generatedDomain -> kestrel.settlement.schema
+  kestrel.settlement.generatedApplication -> kestrel.settlement.dependencies
+  kestrel.settlement.generatedApplication -> kestrel.settlement.generatedDomain
+  kestrel.settlement.generatedApplication -> kestrel.settlement.schema
+  kestrel.settlement.generatedApplication -> kestrel.settlement.application
+  kestrel.settlement.application -> kestrel.settlement.generatedApplication
+  kestrel.settlement.application -> kestrel.settlement.dependencies
+  kestrel.settlement.application -> kestrel.settlement.generatedDomain
+  kestrel.settlement.application -> kestrel.settlement.schema
+  kestrel.settlement.application -> kestrel.generatedContracts
+  kestrel.settlement.dependencies -> kestrel.settlement.generatedApplication
+  kestrel.settlement.dependencies -> kestrel.settlement.generatedDomain
+  kestrel.settlement.dependencies -> kestrel.generatedContracts
+  kestrel.settlement.facade -> kestrel.settlement.generatedApplication
+  kestrel.settlement.context -> kestrel.settlement.generatedApplication
+  kestrel.settlement.context -> kestrel.settlement.dependencies
+  kestrel.settlement.context -> kestrel.settlement.facade
+  kestrel.fraudDetection.generatedDomain -> kestrel.fraudDetection.schema
+  kestrel.fraudDetection.generatedApplication -> kestrel.fraudDetection.dependencies
+  kestrel.fraudDetection.generatedApplication -> kestrel.fraudDetection.generatedDomain
+  kestrel.fraudDetection.generatedApplication -> kestrel.fraudDetection.schema
+  kestrel.fraudDetection.dependencies -> kestrel.fraudDetection.generatedApplication
+  kestrel.fraudDetection.dependencies -> kestrel.fraudDetection.generatedDomain
+  kestrel.fraudDetection.dependencies -> kestrel.generatedContracts
+  kestrel.fraudDetection.facade -> kestrel.fraudDetection.generatedApplication
+  kestrel.fraudDetection.context -> kestrel.fraudDetection.generatedApplication
+  kestrel.fraudDetection.context -> kestrel.fraudDetection.dependencies
+  kestrel.fraudDetection.context -> kestrel.fraudDetection.facade
+}
+
+views {
+  view index {
+    title 'Kestrel'
+    include kestrel.*
+  }
+
+  view spendControl of kestrel.spendControl {
+    title 'Spend Control'
+    include *
+  }
+
+  view accounting of kestrel.accounting {
+    title 'Accounting'
+    include *
+  }
+
+  view cardManagement of kestrel.cardManagement {
+    title 'Card Management'
+    include *
+  }
+
+  view authorization of kestrel.authorization {
+    title 'Authorization'
+    include *
+  }
+
+  view settlement of kestrel.settlement {
+    title 'Settlement'
+    include *
+  }
+
+  view fraudDetection of kestrel.fraudDetection {
+    title 'Fraud Detection'
+    include *
+  }
+}
