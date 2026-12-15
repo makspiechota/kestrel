@@ -1,0 +1,294 @@
+context: authorization
+# The board's example maps hold Gherkin prose; these are their examples written out as data. Left out for now:
+# "Spending rules answer too late" (no example can wait 500ms) and the Release Hold map, whose When is an internal
+# command or an incoming event, which an example's When cannot be yet.
+features:
+  - name: Request New Authorization
+    source: { board: request-new-authorization }
+    examples:
+      - name: Fits all three headroom checks
+        rule: A charge is approved only if it fits the company, team and user headroom
+        given:
+          - state:
+              aggregate: Spending Account
+              id: acme
+              fields:
+                confirmedBalance: 10000
+                sequenceNumber: 1
+                reserved: 2000
+                teams: { ops: { spent: 0 } }
+                users: { ana: { spent: 0 } }
+                holds: {}
+                decisions: {}
+          - event:
+              context: spend-control
+              event: Spending Rule created
+              fields: { ruleId: R-1, companyId: acme, scope: team, subjectId: ops, limit: 3000 }
+          - event:
+              context: spend-control
+              event: Spending Rule created
+              fields: { ruleId: R-2, companyId: acme, scope: user, subjectId: ana, limit: 1500 }
+          - caller: { roles: [bank] }
+        when:
+          operation: requestNewAuthorization
+          input: { authorizationId: A-1, companyId: acme, teamId: ops, userId: ana, cardId: C-1, merchantId: M-1, mcc: '5812', amount: 1000 }
+        then:
+          - outcome: { kind: approved, fields: { authorizationId: A-1 } }
+          - state: { aggregate: Spending Account, id: acme, fields: { reserved: 3000 } }
+          - published: { event: Hold placed }
+      - name: Within the $1k tolerance
+        rule: A charge is approved only if it fits the company, team and user headroom
+        given:
+          - state:
+              aggregate: Spending Account
+              id: acme
+              fields:
+                confirmedBalance: 5000
+                sequenceNumber: 1
+                reserved: 5000
+                teams: { ops: { spent: 0 } }
+                users: { ana: { spent: 0 } }
+                holds: {}
+                decisions: {}
+          - readModel:
+              readModel: Spending Rules
+              id: acme
+              fields:
+                teams: { ops: { limit: 800 } }
+                users: { ana: { limit: 800 } }
+          - caller: { roles: [bank] }
+        when:
+          operation: requestNewAuthorization
+          input: { authorizationId: A-1, companyId: acme, teamId: ops, userId: ana, cardId: C-1, merchantId: M-1, mcc: '5812', amount: 800 }
+        then:
+          - outcome: { kind: approved, fields: { authorizationId: A-1 } }
+      - name: Over team headroom
+        rule: A charge is approved only if it fits the company, team and user headroom
+        given:
+          - state:
+              aggregate: Spending Account
+              id: acme
+              fields:
+                confirmedBalance: 10000
+                sequenceNumber: 1
+                reserved: 0
+                teams: { ops: { spent: 0 } }
+                users: { ana: { spent: 0 } }
+                holds: {}
+                decisions: {}
+          - readModel:
+              readModel: Spending Rules
+              id: acme
+              fields:
+                teams: { ops: { limit: 200 } }
+                users: { ana: { limit: 5000 } }
+          - caller: { roles: [bank] }
+        when:
+          operation: requestNewAuthorization
+          input: { authorizationId: A-1, companyId: acme, teamId: ops, userId: ana, cardId: C-1, merchantId: M-1, mcc: '5812', amount: 500 }
+        then:
+          - outcome: { kind: declined, fields: { reason: team-headroom } }
+          - state: { aggregate: Spending Account, id: acme, fields: { reserved: 0 } }
+      - name: Retry of an approved authorization
+        rule: One authorization ID gets one answer
+        given:
+          - state:
+              aggregate: Spending Account
+              id: acme
+              fields:
+                confirmedBalance: 10000
+                sequenceNumber: 1
+                reserved: 100
+                teams: { ops: { spent: 100 } }
+                users: { ana: { spent: 100 } }
+                holds: { A-1: { teamId: ops, userId: ana, amount: 100, open: true, increments: [] } }
+                decisions: { A-1: { outcome: approved } }
+          - readModel:
+              readModel: Spending Rules
+              id: acme
+              fields:
+                teams: { ops: { limit: 5000 } }
+                users: { ana: { limit: 5000 } }
+          - caller: { roles: [bank] }
+        when:
+          operation: requestNewAuthorization
+          input: { authorizationId: A-1, companyId: acme, teamId: ops, userId: ana, cardId: C-1, merchantId: M-1, mcc: '5812', amount: 100 }
+        then:
+          - outcome: { kind: approved, fields: { authorizationId: A-1 } }
+          - state: { aggregate: Spending Account, id: acme, fields: { reserved: 100 } }
+      - name: Retry of a declined authorization
+        rule: One authorization ID gets one answer
+        given:
+          - state:
+              aggregate: Spending Account
+              id: acme
+              fields:
+                confirmedBalance: 10000
+                sequenceNumber: 1
+                reserved: 0
+                teams: { ops: { spent: 0 } }
+                users: { ana: { spent: 0 } }
+                holds: {}
+                decisions: { A-2: { outcome: declined, reason: company-headroom } }
+          - readModel:
+              readModel: Spending Rules
+              id: acme
+              fields:
+                teams: { ops: { limit: 5000 } }
+                users: { ana: { limit: 5000 } }
+          - caller: { roles: [bank] }
+        when:
+          operation: requestNewAuthorization
+          input: { authorizationId: A-2, companyId: acme, teamId: ops, userId: ana, cardId: C-1, merchantId: M-1, mcc: '5812', amount: 100 }
+        then:
+          - outcome: { kind: declined, fields: { reason: company-headroom } }
+      - name: Charge on a disabled card
+        rule: A charge is declined on a disabled card, or at a merchant or category the company blacklisted
+        given:
+          - state:
+              aggregate: Spending Account
+              id: acme
+              fields:
+                confirmedBalance: 10000
+                sequenceNumber: 1
+                reserved: 0
+                teams: { ops: { spent: 0 } }
+                users: { ana: { spent: 0 } }
+                holds: {}
+                decisions: {}
+          - readModel:
+              readModel: Spending Rules
+              id: acme
+              fields:
+                teams: { ops: { limit: 5000 } }
+                users: { ana: { limit: 5000 } }
+          - readModel: { readModel: Card Disabled, id: acme, fields: { cards: [C-9] } }
+          - caller: { roles: [bank] }
+        when:
+          operation: requestNewAuthorization
+          input: { authorizationId: A-3, companyId: acme, teamId: ops, userId: ana, cardId: C-9, merchantId: M-1, mcc: '5812', amount: 100 }
+        then:
+          - outcome: { kind: declined, fields: { reason: card-disabled } }
+          - state: { aggregate: Spending Account, id: acme, fields: { reserved: 0 } }
+          - published: { event: Authorization Declined }
+      - name: Charge in a blacklisted category
+        rule: A charge is declined on a disabled card, or at a merchant or category the company blacklisted
+        given:
+          - state:
+              aggregate: Spending Account
+              id: acme
+              fields:
+                confirmedBalance: 10000
+                sequenceNumber: 1
+                reserved: 0
+                teams: { ops: { spent: 0 } }
+                users: { ana: { spent: 0 } }
+                holds: {}
+                decisions: {}
+          - readModel:
+              readModel: Spending Rules
+              id: acme
+              fields:
+                teams: { ops: { limit: 5000 } }
+                users: { ana: { limit: 5000 } }
+          - readModel: { readModel: Merchant Blacklisted MCC Blacklisted, id: acme, fields: { merchants: [], mccs: ['7995'] } }
+          - caller: { roles: [bank] }
+        when:
+          operation: requestNewAuthorization
+          input: { authorizationId: A-4, companyId: acme, teamId: ops, userId: ana, cardId: C-1, merchantId: M-7, mcc: '7995', amount: 100 }
+        then:
+          - outcome: { kind: declined, fields: { reason: merchant-blacklisted } }
+          - state: { aggregate: Spending Account, id: acme, fields: { reserved: 0 } }
+  - name: Request Incremental Authorization
+    source: { board: request-incremental-authorization }
+    examples:
+      - name: Same increment sent twice
+        rule: An increment is applied once per increment request ID
+        given:
+          - state:
+              aggregate: Spending Account
+              id: acme
+              fields:
+                confirmedBalance: 10000
+                sequenceNumber: 1
+                reserved: 150
+                teams: { ops: { spent: 150 } }
+                users: { ana: { spent: 150 } }
+                holds: { A-1: { teamId: ops, userId: ana, amount: 150, open: true, increments: [I-1] } }
+                decisions: { A-1: { outcome: approved } }
+          - readModel:
+              readModel: Spending Rules
+              id: acme
+              fields:
+                teams: { ops: { limit: 5000 } }
+                users: { ana: { limit: 5000 } }
+          - caller: { roles: [bank] }
+        when:
+          operation: requestIncrementalAuthorization
+          input: { authorizationId: A-1, incrementId: I-1, amount: 50 }
+        then:
+          - outcome: { kind: applied, fields: { authorizationId: A-1, held: 150 } }
+          - state: { aggregate: Spending Account, id: acme, fields: { reserved: 150 } }
+      - name: Increment on a released hold
+        rule: Only an open hold can be increased
+        given:
+          - state:
+              aggregate: Spending Account
+              id: acme
+              fields:
+                confirmedBalance: 10000
+                sequenceNumber: 1
+                reserved: 0
+                teams: { ops: { spent: 0 } }
+                users: { ana: { spent: 0 } }
+                holds: { A-1: { teamId: ops, userId: ana, amount: 100, open: false, increments: [] } }
+                decisions: { A-1: { outcome: approved } }
+          - readModel:
+              readModel: Spending Rules
+              id: acme
+              fields:
+                teams: { ops: { limit: 5000 } }
+                users: { ana: { limit: 5000 } }
+          - caller: { roles: [bank] }
+        when:
+          operation: requestIncrementalAuthorization
+          input: { authorizationId: A-1, incrementId: I-2, amount: 50 }
+        then:
+          - outcome: { kind: declined, fields: { reason: hold-not-open } }
+  - name: Release Hold
+    source: { board: release-hold }
+    examples: []
+  - name: Confirm Balance
+    examples:
+      - name: The first balance opens the account
+        rule: Settlement's first confirmed balance opens the company's spending account
+        given:
+          - caller: { roles: [settlement] }
+        when:
+          operation: confirmBalance
+          input: { companyId: acme, balance: 10000, sequenceNumber: 1 }
+        then:
+          - outcome: { kind: confirmed, fields: { companyId: acme, confirmedBalance: 10000, sequenceNumber: 1 } }
+          - state: { aggregate: Spending Account, id: acme, fields: { confirmedBalance: 10000, sequenceNumber: 1, reserved: 0 } }
+          - published: { event: Settlement Balance Confirmed }
+      - name: An older balance changes nothing
+        rule: The newest Settlement balance wins
+        given:
+          - state:
+              aggregate: Spending Account
+              id: acme
+              fields:
+                confirmedBalance: 8000
+                sequenceNumber: 5
+                reserved: 0
+                teams: {}
+                users: {}
+                holds: {}
+                decisions: {}
+          - caller: { roles: [settlement] }
+        when:
+          operation: confirmBalance
+          input: { companyId: acme, balance: 1, sequenceNumber: 3 }
+        then:
+          - outcome: { kind: confirmed, fields: { companyId: acme, confirmedBalance: 8000, sequenceNumber: 5 } }
+          - state: { aggregate: Spending Account, id: acme, fields: { confirmedBalance: 8000, sequenceNumber: 5 } }

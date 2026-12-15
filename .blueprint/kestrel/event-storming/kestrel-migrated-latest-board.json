@@ -1,28 +1,28 @@
 {
   "version": 4,
-  "board": "Kestrel (migrated, latest)",
-  "exportedAt": "2026-11-15T12:29:55.344Z",
-  "phaseId": "chaoticExploration",
+  "board": "Kestrel",
+  "exportedAt": "2026-11-25T16:01:14.890Z",
+  "phaseId": "boundedContexts",
   "contexts": [
     {
       "id": "spend-control",
       "name": "Spend Control",
-      "anchorId": null
+      "anchorId": "note-26"
     },
     {
       "id": "accounting",
       "name": "Accounting",
-      "anchorId": null
+      "anchorId": "note-43"
     },
     {
       "id": "card-management",
       "name": "Card Management",
-      "anchorId": null
+      "anchorId": "note-106"
     },
     {
       "id": "authorization",
       "name": "Authorization",
-      "anchorId": null,
+      "anchorId": "note-6",
       "features": [
         {
           "id": "request-new-authorization",
@@ -242,12 +242,12 @@
     {
       "id": "settlement",
       "name": "Settlement",
-      "anchorId": null
+      "anchorId": "note-89"
     },
     {
       "id": "fraud-detection",
       "name": "Fraud Detection",
-      "anchorId": null
+      "anchorId": "note-112"
     }
   ],
   "processBoards": [
@@ -260,6 +260,11 @@
       "id": "settlement",
       "contextId": "settlement",
       "name": "Settlement"
+    },
+    {
+      "id": "set-spending-rules",
+      "contextId": "spend-control",
+      "name": "Set Spending Rules"
     }
   ],
   "concepts": [
@@ -305,7 +310,7 @@
       "name": "Anomalous Velocity Detected",
       "actors": [],
       "hotspots": [],
-      "pivotal": true,
+      "pivotal": false,
       "contextId": "fraud-detection",
       "consumedBy": [],
       "inOwnProcess": false
@@ -332,7 +337,7 @@
         }
       ],
       "hotspots": [],
-      "pivotal": false,
+      "pivotal": true,
       "contextId": "authorization",
       "consumedBy": [],
       "inOwnProcess": true
@@ -475,7 +480,7 @@
       "name": "Customer showed up on a “black list” (?)",
       "actors": [],
       "hotspots": [],
-      "pivotal": false,
+      "pivotal": true,
       "contextId": null,
       "consumedBy": [],
       "inOwnProcess": false
@@ -552,7 +557,7 @@
       "name": "Temporary Control Requested",
       "actors": [],
       "hotspots": [],
-      "pivotal": false,
+      "pivotal": true,
       "contextId": "spend-control",
       "consumedBy": [],
       "inOwnProcess": false
@@ -754,7 +759,7 @@
       "name": "Reconciliation Opened",
       "actors": [],
       "hotspots": [],
-      "pivotal": false,
+      "pivotal": true,
       "contextId": "accounting",
       "consumedBy": [],
       "inOwnProcess": false
@@ -1018,7 +1023,7 @@
       "name": "Period Exported",
       "actors": [],
       "hotspots": [],
-      "pivotal": true,
+      "pivotal": false,
       "contextId": "accounting",
       "consumedBy": [],
       "inOwnProcess": false
@@ -1196,7 +1201,7 @@
         }
       ],
       "hotspots": [],
-      "pivotal": true,
+      "pivotal": false,
       "contextId": "settlement",
       "consumedBy": [],
       "inOwnProcess": false
@@ -1435,7 +1440,7 @@
       "name": "Card Requested",
       "actors": [],
       "hotspots": [],
-      "pivotal": false,
+      "pivotal": true,
       "contextId": "card-management",
       "consumedBy": [],
       "inOwnProcess": false
@@ -1446,7 +1451,7 @@
       "name": "Card Issued",
       "actors": [],
       "hotspots": [],
-      "pivotal": true,
+      "pivotal": false,
       "contextId": "card-management",
       "consumedBy": [],
       "inOwnProcess": false
@@ -1501,7 +1506,7 @@
       "name": "Authorization Requested",
       "actors": [],
       "hotspots": [],
-      "pivotal": false,
+      "pivotal": true,
       "contextId": "fraud-detection",
       "consumedBy": [],
       "inOwnProcess": false
@@ -1548,7 +1553,7 @@
       "pivotal": false,
       "contextId": "spend-control",
       "consumedBy": [],
-      "inOwnProcess": false
+      "inOwnProcess": true
     },
     {
       "id": "spending-rule-approved",
@@ -1616,7 +1621,7 @@
         }
       ],
       "hotspots": [],
-      "pivotal": true,
+      "pivotal": false,
       "contextId": "settlement",
       "consumedBy": [],
       "inOwnProcess": false
@@ -1828,9 +1833,14 @@
       "hotspots": [],
       "pivotal": false,
       "contextId": "authorization",
+      "updatedBy": [
+        "spending-rule-created"
+      ],
       "consumedBy": [],
       "inOwnProcess": true,
-      "sources": []
+      "sources": [
+        "spending-rule-created"
+      ]
     },
     {
       "id": "merchant-blacklisted-mcc-blacklisted",
@@ -1905,17 +1915,6 @@
       "contextId": "authorization",
       "consumedBy": [],
       "inOwnProcess": true
-    },
-    {
-      "id": "spending-account-per-company-confirmed-balance-sequence-numb",
-      "type": "aggregate",
-      "name": "Spending Account (per company): confirmed balance + sequence number, open holds, reserved total, team/user/daily/period counters, decided authorization IDs",
-      "actors": [],
-      "hotspots": [],
-      "pivotal": false,
-      "contextId": "authorization",
-      "consumedBy": [],
-      "inOwnProcess": false
     },
     {
       "id": "spending-account",
@@ -2052,7 +2051,7 @@
       "pivotal": false,
       "contextId": "authorization",
       "consumedBy": [],
-      "inOwnProcess": false
+      "inOwnProcess": true
     },
     {
       "id": "settlement-balance-confirmed",
@@ -2068,7 +2067,7 @@
       "pivotal": false,
       "contextId": "authorization",
       "consumedBy": [],
-      "inOwnProcess": false
+      "inOwnProcess": true
     },
     {
       "id": "headroom-company-confirmed-balance-reserved-total-1k-team-te",
@@ -2215,6 +2214,50 @@
     },
     {
       "id": "settlement-3",
+      "type": "externalSystem",
+      "name": "Settlement",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": null,
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "customer-s-finance-admin",
+      "type": "actor",
+      "name": "Customer's Finance Admin",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": null,
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "set-spending-rule",
+      "type": "command",
+      "name": "Set Spending Rule",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "spend-control",
+      "consumedBy": [],
+      "inOwnProcess": true
+    },
+    {
+      "id": "spending-rule",
+      "type": "aggregate",
+      "name": "Spending Rule",
+      "actors": [],
+      "hotspots": [],
+      "pivotal": false,
+      "contextId": "spend-control",
+      "consumedBy": [],
+      "inOwnProcess": false
+    },
+    {
+      "id": "settlement-5",
       "type": "externalSystem",
       "name": "Settlement",
       "actors": [],
@@ -2641,8 +2684,8 @@
       "conceptId": "prepaid-funds-added",
       "levelBoardId": "big-picture",
       "position": {
-        "x": 12253,
-        "y": 5874
+        "x": 4040,
+        "y": 6020
       },
       "addedBy": null
     },
@@ -2841,8 +2884,8 @@
       "conceptId": "hold-expired",
       "levelBoardId": "big-picture",
       "position": {
-        "x": 13013,
-        "y": 6547
+        "x": 4040,
+        "y": 5780
       },
       "addedBy": null
     },
@@ -2861,8 +2904,8 @@
       "conceptId": "hold-placed",
       "levelBoardId": "big-picture",
       "position": {
-        "x": 13013,
-        "y": 6760
+        "x": 4040,
+        "y": 5540
       },
       "addedBy": null
     },
@@ -3151,8 +3194,8 @@
       "conceptId": "disputed-amount-clawed-back",
       "levelBoardId": "big-picture",
       "position": {
-        "x": 12187,
-        "y": 5354
+        "x": 4040,
+        "y": 6260
       },
       "addedBy": null
     },
@@ -3171,8 +3214,8 @@
       "conceptId": "reversal-posted",
       "levelBoardId": "big-picture",
       "position": {
-        "x": 12187,
-        "y": 5587
+        "x": 4040,
+        "y": 6500
       },
       "addedBy": null
     },
@@ -3271,8 +3314,8 @@
       "conceptId": "clearing-exceeded-authorization",
       "levelBoardId": "big-picture",
       "position": {
-        "x": 4510,
-        "y": 4217
+        "x": 4720,
+        "y": 8180
       },
       "addedBy": null
     },
@@ -3351,8 +3394,8 @@
       "conceptId": "authorization-declined",
       "levelBoardId": "big-picture",
       "position": {
-        "x": 3287,
-        "y": 9214
+        "x": 4040,
+        "y": 5300
       },
       "addedBy": null
     },
@@ -3391,8 +3434,8 @@
       "conceptId": "spending-rule-created",
       "levelBoardId": "big-picture",
       "position": {
-        "x": 4483,
-        "y": 1907
+        "x": 3767.376758622372,
+        "y": 1910.7960248357917
       },
       "addedBy": null
     },
@@ -3401,8 +3444,8 @@
       "conceptId": "spending-rule-approved",
       "levelBoardId": "big-picture",
       "position": {
-        "x": 4737,
-        "y": 1790
+        "x": 4021.376758622372,
+        "y": 1793.7960248357917
       },
       "addedBy": null
     },
@@ -3411,8 +3454,8 @@
       "conceptId": "spending-rule-enabled",
       "levelBoardId": "big-picture",
       "position": {
-        "x": 4737,
-        "y": 2020
+        "x": 4021.376758622372,
+        "y": 2023.7960248357917
       },
       "addedBy": null
     },
@@ -3421,8 +3464,8 @@
       "conceptId": "spending-rule-disabled",
       "levelBoardId": "big-picture",
       "position": {
-        "x": 4737,
-        "y": 2250
+        "x": 4021.376758622372,
+        "y": 2253.7960248357917
       },
       "addedBy": null
     },
@@ -3431,8 +3474,8 @@
       "conceptId": "spending-rule-updated",
       "levelBoardId": "big-picture",
       "position": {
-        "x": 4737,
-        "y": 1560
+        "x": 4021.376758622372,
+        "y": 1563.7960248357917
       },
       "addedBy": null
     },
@@ -3571,8 +3614,8 @@
       "conceptId": "new-authorization-requested",
       "levelBoardId": "authorization",
       "position": {
-        "x": 3527,
-        "y": 1500
+        "x": 3532.2183749703186,
+        "y": 1500.0215412795471
       },
       "addedBy": null
     },
@@ -4108,7 +4151,7 @@
     },
     {
       "id": "note-191",
-      "conceptId": "spending-account-per-company-confirmed-balance-sequence-numb",
+      "conceptId": "spending-account",
       "levelBoardId": "design:authorization",
       "position": {
         "x": 3120.0538018894886,
@@ -4311,8 +4354,8 @@
       "conceptId": "settlement-balance-confirmed",
       "levelBoardId": "design:authorization",
       "position": {
-        "x": 3360,
-        "y": 3720
+        "x": 3359.4752493120304,
+        "y": 3720.1273292110513
       },
       "addedBy": null
     },
@@ -4555,6 +4598,96 @@
         "y": 3816.3402800943604
       },
       "addedBy": null
+    },
+    {
+      "id": "8cbbba87-c456-4b40-bb31-72f15d3182ef",
+      "conceptId": "customer-s-finance-admin",
+      "levelBoardId": "set-spending-rules",
+      "position": {
+        "x": 714.8111979166667,
+        "y": 855.5833333333334
+      },
+      "addedBy": null
+    },
+    {
+      "id": "9f495f99-4350-4d87-89e9-3b3aec51ec3d",
+      "conceptId": "set-spending-rule",
+      "levelBoardId": "set-spending-rules",
+      "position": {
+        "x": 943.0403645833333,
+        "y": 816.7513020833334
+      },
+      "addedBy": null
+    },
+    {
+      "id": "612f18c2-3ab9-483e-bb54-a8296c23e939",
+      "conceptId": "spending-rule-created",
+      "levelBoardId": "set-spending-rules",
+      "position": {
+        "x": 1233.125,
+        "y": 817.5846354166667
+      },
+      "addedBy": null
+    },
+    {
+      "id": "498f03d1-7932-451a-bc42-dc25bd148519",
+      "conceptId": "spending-rule-created",
+      "levelBoardId": "design:spend-control",
+      "position": {
+        "x": 1380,
+        "y": 418.33333333333337
+      },
+      "addedBy": null
+    },
+    {
+      "id": "4ed12047-b796-4e73-8a88-8e80d5ed7f4d",
+      "conceptId": "set-spending-rule",
+      "levelBoardId": "design:spend-control",
+      "position": {
+        "x": 698.75,
+        "y": 424.9869791666667
+      },
+      "addedBy": null
+    },
+    {
+      "id": "236e0b07-a91b-4fda-8e0d-1e2115b78dc9",
+      "conceptId": "spending-rule",
+      "levelBoardId": "design:spend-control",
+      "position": {
+        "x": 1006.2825520833334,
+        "y": 419.6028645833334
+      },
+      "addedBy": null
+    },
+    {
+      "id": "c238183a-3ad0-455a-a071-a6a5eb405b6f",
+      "conceptId": "settlement-5",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 2937.3550705209254,
+        "y": 4223.130993727428
+      },
+      "addedBy": null
+    },
+    {
+      "id": "a79124c0-a0a3-43f6-8a0f-bd0f63a02692",
+      "conceptId": "confirm-balance",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 3138.9481952865635,
+        "y": 4171.455947377919
+      },
+      "addedBy": null
+    },
+    {
+      "id": "45e1c591-7270-4d17-b345-50a7a73cb707",
+      "conceptId": "settlement-balance-confirmed",
+      "levelBoardId": "authorization",
+      "position": {
+        "x": 3428.9010502732676,
+        "y": 4172.704574164045
+      },
+      "addedBy": null
     }
   ],
   "edgeOverrides": [
@@ -4761,6 +4894,200 @@
       "from": "note-190-issuer-0",
       "to": "note-190",
       "kind": "added"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-177",
+      "to": "note-191",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-191",
+      "to": "note-174",
+      "kind": "added",
+      "command": "note-177-2"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-191",
+      "to": "note-224",
+      "failure": true,
+      "kind": "added",
+      "command": "note-177-2"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-178",
+      "to": "note-192",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-192",
+      "to": "note-222",
+      "kind": "added",
+      "command": "note-178-2"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-192",
+      "to": "note-186",
+      "failure": true,
+      "kind": "added",
+      "command": "note-178-2"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-179",
+      "to": "note-193",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-193",
+      "to": "note-175",
+      "kind": "added",
+      "command": "note-179-2"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-193",
+      "to": "note-173",
+      "failure": true,
+      "kind": "added",
+      "command": "note-179-2"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-180",
+      "to": "note-194",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-194",
+      "to": "note-181",
+      "kind": "added",
+      "command": "note-180-2"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-214",
+      "to": "note-215",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-215",
+      "to": "note-171",
+      "kind": "added",
+      "command": "note-214-2"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-219",
+      "to": "note-220",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-220",
+      "to": "note-221",
+      "kind": "added",
+      "command": "note-219-2"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-209",
+      "to": "note-210",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-210",
+      "to": "note-211",
+      "kind": "added",
+      "command": "note-209-2"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-1",
+      "to": "note-216",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-216",
+      "to": "note-180",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-217",
+      "to": "note-218",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-218",
+      "to": "note-219",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-203",
+      "to": "note-208",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-208",
+      "to": "note-209",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-185",
+      "to": "note-214",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "set-spending-rules",
+      "from": "8cbbba87-c456-4b40-bb31-72f15d3182ef",
+      "to": "9f495f99-4350-4d87-89e9-3b3aec51ec3d",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "set-spending-rules",
+      "from": "9f495f99-4350-4d87-89e9-3b3aec51ec3d",
+      "to": "612f18c2-3ab9-483e-bb54-a8296c23e939",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "design:spend-control",
+      "from": "4ed12047-b796-4e73-8a88-8e80d5ed7f4d",
+      "to": "236e0b07-a91b-4fda-8e0d-1e2115b78dc9",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "design:spend-control",
+      "from": "236e0b07-a91b-4fda-8e0d-1e2115b78dc9",
+      "to": "498f03d1-7932-451a-bc42-dc25bd148519",
+      "command": "4ed12047-b796-4e73-8a88-8e80d5ed7f4d",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "authorization",
+      "from": "c238183a-3ad0-455a-a071-a6a5eb405b6f",
+      "to": "a79124c0-a0a3-43f6-8a0f-bd0f63a02692",
+      "kind": "added"
+    },
+    {
+      "levelBoardId": "authorization",
+      "from": "a79124c0-a0a3-43f6-8a0f-bd0f63a02692",
+      "to": "45e1c591-7270-4d17-b345-50a7a73cb707",
+      "kind": "added"
     }
   ],
   "relationships": [],
@@ -4797,6 +5124,16 @@
       "to": "note-190"
     },
     {
+      "levelBoardId": "authorization",
+      "from": "c238183a-3ad0-455a-a071-a6a5eb405b6f",
+      "to": "a79124c0-a0a3-43f6-8a0f-bd0f63a02692"
+    },
+    {
+      "levelBoardId": "authorization",
+      "from": "a79124c0-a0a3-43f6-8a0f-bd0f63a02692",
+      "to": "45e1c591-7270-4d17-b345-50a7a73cb707"
+    },
+    {
       "levelBoardId": "settlement",
       "from": "note-161-issuer-0",
       "to": "note-161"
@@ -4805,6 +5142,27 @@
       "levelBoardId": "settlement",
       "from": "note-161-issuer-1",
       "to": "note-161"
+    },
+    {
+      "levelBoardId": "set-spending-rules",
+      "from": "8cbbba87-c456-4b40-bb31-72f15d3182ef",
+      "to": "9f495f99-4350-4d87-89e9-3b3aec51ec3d"
+    },
+    {
+      "levelBoardId": "set-spending-rules",
+      "from": "9f495f99-4350-4d87-89e9-3b3aec51ec3d",
+      "to": "612f18c2-3ab9-483e-bb54-a8296c23e939"
+    },
+    {
+      "levelBoardId": "design:spend-control",
+      "from": "4ed12047-b796-4e73-8a88-8e80d5ed7f4d",
+      "to": "236e0b07-a91b-4fda-8e0d-1e2115b78dc9"
+    },
+    {
+      "levelBoardId": "design:spend-control",
+      "from": "236e0b07-a91b-4fda-8e0d-1e2115b78dc9",
+      "to": "498f03d1-7932-451a-bc42-dc25bd148519",
+      "command": "4ed12047-b796-4e73-8a88-8e80d5ed7f4d"
     },
     {
       "levelBoardId": "design:authorization",
@@ -4935,6 +5293,129 @@
       "levelBoardId": "design:authorization",
       "from": "note-184",
       "to": "note-179"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-177",
+      "to": "note-191"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-191",
+      "to": "note-174"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-191",
+      "to": "note-224",
+      "failure": true
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-178",
+      "to": "note-192"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-192",
+      "to": "note-222"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-192",
+      "to": "note-186",
+      "failure": true
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-179",
+      "to": "note-193"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-193",
+      "to": "note-175"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-193",
+      "to": "note-173",
+      "failure": true
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-180",
+      "to": "note-194"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-194",
+      "to": "note-181"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-214",
+      "to": "note-215"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-215",
+      "to": "note-171"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-219",
+      "to": "note-220"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-220",
+      "to": "note-221"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-209",
+      "to": "note-210"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-210",
+      "to": "note-211"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-1",
+      "to": "note-216"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-216",
+      "to": "note-180"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-217",
+      "to": "note-218"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-218",
+      "to": "note-219"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-203",
+      "to": "note-208"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-208",
+      "to": "note-209"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "from": "note-185",
+      "to": "note-214"
     }
   ],
   "contextMap": [
@@ -4954,7 +5435,8 @@
           "producer": "spend-control",
           "consumer": "authorization",
           "events": [
-            "exception-requested"
+            "exception-requested",
+            "spending-rule-created"
           ]
         }
       ]
@@ -4984,6 +5466,7 @@
   ],
   "texts": [
     {
+      "levelBoardId": "design:authorization",
       "text": "bank context (other system)",
       "position": {
         "x": 1680.199951171875,
@@ -4994,8 +5477,52 @@
         "color": "purple",
         "bold": true
       },
-      "levelBoardId": "design:authorization"
+      "id": "14b0a05e-aa31-4065-8595-40abd877f94a"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "text": "bank context (other system)",
+      "position": {
+        "x": 1680.199951171875,
+        "y": 1657.2000122070312
+      },
+      "style": {
+        "size": "medium",
+        "color": "purple",
+        "bold": true
+      },
+      "id": "b9951128-affb-485c-8d48-4f93f44b5ec5"
+    },
+    {
+      "levelBoardId": "design:authorization",
+      "text": "Spending Account (per company): confirmed balance + sequence number, open holds, reserved total, team/user/daily/period counters, decided authorization IDs",
+      "position": {
+        "x": 3120,
+        "y": 960
+      },
+      "style": {
+        "size": "small",
+        "color": "grey",
+        "bold": false
+      },
+      "id": "cfec657d-940b-42cc-824c-4f31ee95b86c"
     }
   ],
-  "swimlanes": []
+  "swimlanes": [
+    {
+      "id": "lane-1",
+      "y": 3000,
+      "levelBoardId": "big-picture"
+    },
+    {
+      "id": "lane-2",
+      "y": 4900,
+      "levelBoardId": "big-picture"
+    },
+    {
+      "id": "lane-3",
+      "y": 8700,
+      "levelBoardId": "big-picture"
+    }
+  ]
 }

@@ -1,0 +1,18 @@
+context: accounting
+events:
+  - { name: "Charge settled", source: { board: charge-settled } }
+  - { name: "Dispute Opened", source: { board: dispute-opened } }
+  - { name: "Dispute Resolved", source: { board: dispute-resolved } }
+  - { name: "Reconciliation Opened", source: { board: reconciliation-opened } }
+  - { name: "Reconciliation Blocked", source: { board: reconciliation-blocked } }
+  - { name: "Missing Receipt Reported", source: { board: missing-receipt-reported } }
+  - { name: "Receipt Submitted", source: { board: receipt-submitted } }
+  - { name: "Receipt Matched", source: { board: receipt-matched } }
+  - { name: "Period Closed", source: { board: period-closed } }
+  - { name: "Charge GL Coded", source: { board: charge-gl-coded } }
+  - { name: "Period Exported", source: { board: period-exported } }
+  - { name: "Receipt Submission Delayed", source: { board: receipt-submission-delayed } }
+  - { name: "Cycle repaid", source: { board: cycle-repaid } }
+  - { name: "Charge Recorded in GL", source: { board: charge-recorded-in-gl } }
+  - { name: "Receipt Reminder Sent", source: { board: receipt-reminder-sent } }
+  - { name: "Reconciliation Closed", source: { board: reconciliation-closed } }

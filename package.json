@@ -1,0 +1,38 @@
+{
+  "name": "kestrel",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "generate": "dogma generate --name Kestrel --dogma file:../dogma.ts",
+    "start": "node --env-file-if-exists=.env src/main.ts",
+    "db:up": "docker compose up -d --wait",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run unit-test inmemory.gen.e2e",
+    "test:parity": "vitest run unit-test integration-test",
+    "test:e2e:integration": "vitest run integration.gen.e2e",
+    "test:all": "vitest run",
+    "arch:check": "boundry check --arch .blueprint/kestrel/c4 src",
+    "arch:serve": "likec4 serve .blueprint/kestrel/c4 --port 5182"
+  },
+  "dependencies": {
+    "@nestjs/common": "^12.5.0",
+    "@nestjs/core": "^12.5.0",
+    "@nestjs/platform-express": "^12.5.0",
+    "dogma-ts": "file:../dogma.ts",
+    "pg": "^8.23.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.5.16",
+    "@types/node": "^26.6.6",
+    "boundry": "^0.8.1",
+    "likec4": "^1.61.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.0"
+  }
+}

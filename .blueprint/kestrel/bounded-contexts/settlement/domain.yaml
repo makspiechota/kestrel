@@ -1,0 +1,20 @@
+context: settlement
+commands:
+  - name: Capture Charge
+    roles: [merchant, settlement]
+    operation: captureCharge
+    source: { board: capture-charge }
+events:
+  - { name: "Charge Captured", source: { board: charge-captured } }
+  - { name: "Funds transfer requested", source: { board: funds-transfer-requested } }
+  - { name: "Partial capture received", source: { board: partial-capture-received } }
+  - { name: "Funds settled", source: { board: funds-settled } }
+  - { name: "Funding line drawn down", source: { board: funding-line-drawn-down } }
+  - { name: "Clearing exceeded authorization", source: { board: clearing-exceeded-authorization } }
+  - { name: "Charge Requested", source: { board: charge-requested } }
+  - { name: "Credit line drawned", source: { board: credit-line-drawned } }
+  - { name: "Funds transfer declined", source: { board: funds-transfer-declined } }
+  - { name: "Hold released", source: { board: hold-released } }
+  - { name: "Statement added to period", source: { board: statement-added-to-period } }
+  - { name: "we almost ran out of money notification received", source: { board: we-almost-ran-out-of-money-notification-received } }
+  - { name: "we ran out of money", source: { board: we-ran-out-of-money } }

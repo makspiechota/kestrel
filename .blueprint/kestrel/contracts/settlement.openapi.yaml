@@ -1,0 +1,95 @@
+openapi: 3.1.0
+info:
+  title: Kestrel Settlement
+  version: 0.1.0
+  description: >-
+    Turns approved authorizations into charges: the merchant or the card
+    network captures what was authorized, and Settlement confirms the
+    company's balance after it. Amounts are whole units of the company's
+    currency.
+security:
+  - bearer: []
+paths:
+  /charges:
+    post:
+      operationId: captureCharge
+      summary: Capture Charge
+      description: >-
+        Issued by the Merchant or by Settlement itself. Captures the charge of
+        an approved authorization, and publishes Charge Captured with the
+        balance Settlement confirms after it.
+      tags: [Merchant, Settlement]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CaptureRequest' }
+      responses:
+        '200':
+          description: captured — the charge is booked.
+          x-outcome: captured
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Captured' }
+        '409':
+          description: not-capturable — the authorization is unknown, or not approved.
+          x-outcome: not-capturable
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Refusal' }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      description: A token naming the caller and its roles (merchant, settlement).
+  schemas:
+    CaptureRequest:
+      type: object
+      required: [chargeId, authorizationId, amount]
+      additionalProperties: false
+      properties:
+        chargeId: { type: string, minLength: 1 }
+        authorizationId: { type: string, minLength: 1 }
+        amount: { type: integer, minimum: 1, description: Whole units of the company's currency. }
+    Captured:
+      type: object
+      required: [chargeId]
+      properties:
+        chargeId: { type: string }
+    Refusal:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string, description: The outcome, by its kind. }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+        issues:
+          type: array
+          items:
+            type: object
+            properties:
+              path: { type: string }
+              message: { type: string }
+  responses:
+    InvalidRequest:
+      description: invalid-request — the body does not fit the schema; every issue is named.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Unauthenticated:
+      description: unauthenticated — no valid token.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Forbidden:
+      description: forbidden — the caller holds none of the operation's roles.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }

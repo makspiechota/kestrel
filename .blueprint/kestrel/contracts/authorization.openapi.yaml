@@ -1,0 +1,288 @@
+openapi: 3.1.0
+info:
+  title: Kestrel Authorization
+  version: 0.1.0
+  description: >-
+    Decides whether a card payment may go through, and holds the money it
+    approves until the charge is captured, released or expires. Amounts are
+    whole units of the company's currency.
+security:
+  - bearer: []
+paths:
+  /authorizations:
+    post:
+      operationId: requestNewAuthorization
+      summary: Request New Authorization
+      description: >-
+        Issued by the Bank. Approved only if the card is not disabled, the
+        company has not blacklisted the merchant or its category, and the
+        amount fits the company, team and user headroom, decided within 500ms.
+        One authorization ID gets one answer: a retry returns the original
+        decision, a decline included.
+      tags: [Bank]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AuthorizationRequest' }
+      responses:
+        '200':
+          description: approved — a hold is placed for the amount.
+          x-outcome: approved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Approved' }
+        '409':
+          description: declined — no hold is placed.
+          x-outcome: declined
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Declined' }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /authorizations/estimated:
+    post:
+      operationId: requestEstimatedAuthorization
+      summary: Request Estimated Authorization
+      description: >-
+        Issued by the Bank for a charge whose final amount is not known yet,
+        such as a hotel or a fuel pump. Decided as a new authorization, on the
+        estimated amount.
+      tags: [Bank]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AuthorizationRequest' }
+      responses:
+        '200':
+          description: approved — a hold is placed for the estimated amount.
+          x-outcome: approved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Approved' }
+        '409':
+          description: declined — no hold is placed.
+          x-outcome: declined
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Declined' }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /authorizations/{authorizationId}/increments:
+    post:
+      operationId: requestIncrementalAuthorization
+      summary: Request Incremental Authorization
+      description: >-
+        Issued by the Bank to raise an open hold. An increment is applied once
+        per increment request ID, and only to an open hold.
+      tags: [Bank]
+      parameters:
+        - $ref: '#/components/parameters/AuthorizationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/IncrementRequest' }
+      responses:
+        '200':
+          description: applied — the hold is raised by the amount; a repeated increment changes nothing.
+          x-outcome: applied
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HoldState' }
+        '409':
+          description: declined — the hold is not open, or the increment does not fit the headroom.
+          x-outcome: declined
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IncrementDeclined' }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /authorizations/{authorizationId}/partial-captures:
+    post:
+      operationId: capturePartialCharge
+      summary: Capture Partial Charge
+      description: >-
+        Issued by Settlement when only part of a held amount is charged. The
+        captured part is released from the hold, never more than the amount
+        held, and Settlement's balance is taken unless its sequence number is
+        older than the one the account holds.
+      tags: [Settlement]
+      parameters:
+        - $ref: '#/components/parameters/AuthorizationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PartialCapture' }
+      responses:
+        '200':
+          description: captured — the hold is reduced by the captured amount.
+          x-outcome: captured
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HoldState' }
+        '404':
+          description: no-open-hold — there is no open hold for the authorization.
+          x-outcome: no-open-hold
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Refusal' }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /spending-accounts/{companyId}/balance-confirmations:
+    post:
+      operationId: confirmBalance
+      summary: Confirm Balance
+      description: >-
+        Issued by Settlement with the company's balance and the sequence number
+        it is at. The first confirmation opens the company's spending account.
+        A balance with an older sequence number than the account holds changes
+        nothing: the newest balance wins.
+      tags: [Settlement]
+      parameters:
+        - $ref: '#/components/parameters/CompanyId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BalanceConfirmation' }
+      responses:
+        '200':
+          description: confirmed — the balance the account holds now, which an older confirmation leaves as it was.
+          x-outcome: confirmed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ConfirmedBalance' }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      description: A token naming the caller and its roles (bank, settlement).
+  parameters:
+    AuthorizationId:
+      name: authorizationId
+      in: path
+      required: true
+      schema: { type: string, minLength: 1 }
+    CompanyId:
+      name: companyId
+      in: path
+      required: true
+      schema: { type: string, minLength: 1 }
+  schemas:
+    Amount:
+      type: integer
+      minimum: 1
+      description: Whole units of the company's currency.
+    AuthorizationRequest:
+      type: object
+      required: [authorizationId, companyId, teamId, userId, cardId, merchantId, mcc, amount]
+      additionalProperties: false
+      properties:
+        authorizationId: { type: string, minLength: 1, description: 'One ID, one answer: a retry carries the same ID.' }
+        companyId: { type: string, minLength: 1 }
+        teamId: { type: string, minLength: 1 }
+        userId: { type: string, minLength: 1 }
+        cardId: { type: string, minLength: 1, description: The card the charge is made with. }
+        merchantId: { type: string, minLength: 1, description: The merchant charging the card. }
+        mcc: { type: string, pattern: '^[0-9]{4}$', description: "The merchant's category code." }
+        amount: { $ref: '#/components/schemas/Amount' }
+    IncrementRequest:
+      type: object
+      required: [incrementId, amount]
+      additionalProperties: false
+      properties:
+        incrementId: { type: string, minLength: 1, description: An increment is applied once per ID. }
+        amount: { $ref: '#/components/schemas/Amount' }
+    PartialCapture:
+      type: object
+      required: [capturedAmount, settlementBalance, sequenceNumber]
+      additionalProperties: false
+      properties:
+        capturedAmount: { $ref: '#/components/schemas/Amount' }
+        settlementBalance: { type: integer, description: The company's balance as Settlement confirms it. }
+        sequenceNumber: { type: integer, minimum: 0, description: An older sequence number never replaces a newer balance. }
+    BalanceConfirmation:
+      type: object
+      required: [balance, sequenceNumber]
+      additionalProperties: false
+      properties:
+        balance: { type: integer, description: The company's balance as Settlement confirms it. }
+        sequenceNumber: { type: integer, minimum: 0, description: An older sequence number never replaces a newer balance. }
+    ConfirmedBalance:
+      type: object
+      required: [companyId, confirmedBalance, sequenceNumber]
+      properties:
+        companyId: { type: string }
+        confirmedBalance: { type: integer }
+        sequenceNumber: { type: integer, minimum: 0 }
+    Approved:
+      type: object
+      required: [authorizationId]
+      properties:
+        authorizationId: { type: string }
+    Declined:
+      type: object
+      required: [error, reason]
+      properties:
+        error: { const: declined }
+        reason:
+          enum: [company-headroom, team-headroom, user-headroom, decision-timeout, card-disabled, merchant-blacklisted]
+          description: >-
+            The headroom the amount did not fit, that no decision came within 500ms, that the card is disabled, or that
+            the company blacklisted the merchant or its category.
+    HoldState:
+      type: object
+      required: [authorizationId, held]
+      properties:
+        authorizationId: { type: string }
+        held: { type: integer, minimum: 0, description: What the hold holds now. }
+    IncrementDeclined:
+      type: object
+      required: [error, reason]
+      properties:
+        error: { const: declined }
+        reason: { enum: [hold-not-open, company-headroom, team-headroom, user-headroom] }
+    Refusal:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string, description: The outcome, by its kind. }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+        issues:
+          type: array
+          items:
+            type: object
+            properties:
+              path: { type: string }
+              message: { type: string }
+  responses:
+    InvalidRequest:
+      description: invalid-request — the body does not fit the schema; every issue is named.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Unauthenticated:
+      description: unauthenticated — no valid token.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Forbidden:
+      description: forbidden — the caller holds none of the operation's roles.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }

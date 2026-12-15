@@ -1,0 +1,113 @@
+asyncapi: 3.0.0
+info:
+  title: Kestrel Authorization events
+  version: 0.1.0
+  description: >-
+    The events Authorization consumes from other bounded contexts. It publishes
+    none: every event of its own stays inside it. The message schemas repeat
+    their publishers' contracts, since a contract is one self-contained
+    document.
+channels:
+  chargeCaptured:
+    address: settlement.charge-captured
+    messages:
+      ChargeCaptured: { $ref: '#/components/messages/ChargeCaptured' }
+  holdReleased:
+    address: settlement.hold-released
+    messages:
+      HoldReleased: { $ref: '#/components/messages/HoldReleased' }
+  exceptionRequested:
+    address: spend-control.exception-requested
+    messages:
+      ExceptionRequested: { $ref: '#/components/messages/ExceptionRequested' }
+  spendingRuleCreated:
+    address: spend-control.spending-rule-created
+    messages:
+      SpendingRuleCreated: { $ref: '#/components/messages/SpendingRuleCreated' }
+operations:
+  receiveChargeCaptured:
+    action: receive
+    title: Capture Policy
+    description: Whenever Charge Captured, Release Hold with Settlement's new balance and sequence number.
+    channel: { $ref: '#/channels/chargeCaptured' }
+    messages:
+      - $ref: '#/channels/chargeCaptured/messages/ChargeCaptured'
+  receiveHoldReleased:
+    action: receive
+    title: Release Hold Policy
+    description: Whenever Settlement released a hold, release it here too.
+    channel: { $ref: '#/channels/holdReleased' }
+    messages:
+      - $ref: '#/channels/holdReleased/messages/HoldReleased'
+  receiveExceptionRequested:
+    action: receive
+    title: Exception Requested
+    description: An exception to the spending rules, for Authorization to take into account.
+    channel: { $ref: '#/channels/exceptionRequested' }
+    messages:
+      - $ref: '#/channels/exceptionRequested/messages/ExceptionRequested'
+  receiveSpendingRuleCreated:
+    action: receive
+    title: Spending Rules
+    description: Keeps the Spending Rules read model up to date with each limit a company sets.
+    channel: { $ref: '#/channels/spendingRuleCreated' }
+    messages:
+      - $ref: '#/channels/spendingRuleCreated/messages/SpendingRuleCreated'
+components:
+  messages:
+    ChargeCaptured:
+      name: ChargeCaptured
+      title: Charge Captured
+      payload: { $ref: '#/components/schemas/ChargeCaptured' }
+    HoldReleased:
+      name: HoldReleased
+      title: Hold released
+      payload: { $ref: '#/components/schemas/HoldReleased' }
+    ExceptionRequested:
+      name: ExceptionRequested
+      title: Exception Requested
+      payload: { $ref: '#/components/schemas/ExceptionRequested' }
+    SpendingRuleCreated:
+      name: SpendingRuleCreated
+      title: Spending Rule Created
+      payload: { $ref: '#/components/schemas/SpendingRuleCreated' }
+  schemas:
+    ChargeCaptured:
+      type: object
+      required: [type, authorizationId, companyId, capturedAmount, settlementBalance, sequenceNumber]
+      properties:
+        type: { const: ChargeCaptured }
+        authorizationId: { type: string }
+        companyId: { type: string }
+        capturedAmount: { type: integer, minimum: 1 }
+        settlementBalance: { type: integer }
+        sequenceNumber: { type: integer, minimum: 0 }
+    HoldReleased:
+      type: object
+      required: [type, authorizationId, companyId, releasedAmount]
+      properties:
+        type: { const: HoldReleased }
+        authorizationId: { type: string }
+        companyId: { type: string }
+        releasedAmount: { type: integer, minimum: 0 }
+    ExceptionRequested:
+      type: object
+      required: [type, exceptionId, companyId, teamId, userId, amount]
+      properties:
+        type: { const: ExceptionRequested }
+        exceptionId: { type: string }
+        companyId: { type: string }
+        teamId: { type: string }
+        userId: { type: string }
+        amount: { type: integer, minimum: 1 }
+        reason: { type: string }
+    SpendingRuleCreated:
+      type: object
+      required: [type, ruleId, companyId, scope, subjectId, limit]
+      properties:
+        type: { const: SpendingRuleCreated }
+        ruleId: { type: string }
+        companyId: { type: string }
+        scope: { enum: [team, user] }
+        subjectId: { type: string, description: The team's or the user's ID. }
+        limit: { type: integer, minimum: 0 }

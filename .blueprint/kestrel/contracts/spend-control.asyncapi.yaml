@@ -1,0 +1,64 @@
+asyncapi: 3.0.0
+info:
+  title: Kestrel Spend Control events
+  version: 0.1.0
+  description: >-
+    The events Spend Control publishes for other bounded contexts. Authorization
+    consumes Exception Requested, and keeps its Spending Rules read model up to
+    date from Spending Rule Created.
+channels:
+  exceptionRequested:
+    address: spend-control.exception-requested
+    messages:
+      ExceptionRequested: { $ref: '#/components/messages/ExceptionRequested' }
+  spendingRuleCreated:
+    address: spend-control.spending-rule-created
+    messages:
+      SpendingRuleCreated: { $ref: '#/components/messages/SpendingRuleCreated' }
+operations:
+  publishExceptionRequested:
+    action: send
+    title: Publish Exception Requested
+    channel: { $ref: '#/channels/exceptionRequested' }
+    messages:
+      - $ref: '#/channels/exceptionRequested/messages/ExceptionRequested'
+  publishSpendingRuleCreated:
+    action: send
+    title: Publish Spending Rule Created
+    channel: { $ref: '#/channels/spendingRuleCreated' }
+    messages:
+      - $ref: '#/channels/spendingRuleCreated/messages/SpendingRuleCreated'
+components:
+  messages:
+    SpendingRuleCreated:
+      name: SpendingRuleCreated
+      title: Spending Rule Created
+      summary: A company set a limit on one of its teams or users.
+      payload: { $ref: '#/components/schemas/SpendingRuleCreated' }
+    ExceptionRequested:
+      name: ExceptionRequested
+      title: Exception Requested
+      summary: A cardholder asked to spend beyond what the spending rules allow.
+      payload: { $ref: '#/components/schemas/ExceptionRequested' }
+  schemas:
+    SpendingRuleCreated:
+      type: object
+      required: [type, ruleId, companyId, scope, subjectId, limit]
+      properties:
+        type: { const: SpendingRuleCreated }
+        ruleId: { type: string }
+        companyId: { type: string }
+        scope: { enum: [team, user] }
+        subjectId: { type: string, description: The team's or the user's ID. }
+        limit: { type: integer, minimum: 0 }
+    ExceptionRequested:
+      type: object
+      required: [type, exceptionId, companyId, teamId, userId, amount]
+      properties:
+        type: { const: ExceptionRequested }
+        exceptionId: { type: string }
+        companyId: { type: string }
+        teamId: { type: string }
+        userId: { type: string }
+        amount: { type: integer, minimum: 1 }
+        reason: { type: string }

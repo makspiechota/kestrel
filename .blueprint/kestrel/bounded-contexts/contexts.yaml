@@ -1,0 +1,19 @@
+contexts:
+  - id: spend-control
+    name: Spend Control
+    source: { board: spend-control }
+  - id: accounting
+    name: Accounting
+    source: { board: accounting }
+  - id: card-management
+    name: Card Management
+    source: { board: card-management }
+  - id: authorization
+    name: Authorization
+    source: { board: authorization }
+  - id: settlement
+    name: Settlement
+    source: { board: settlement }
+  - id: fraud-detection
+    name: Fraud Detection
+    source: { board: fraud-detection }

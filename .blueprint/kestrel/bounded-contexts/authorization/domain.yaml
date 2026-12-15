@@ -1,0 +1,269 @@
+context: authorization
+aggregates:
+  - name: Spending Account
+    description: 'per company: confirmed balance + sequence number, open holds, reserved total, team/user/daily/period counters, decided authorization IDs'
+    source: { board: spending-account }
+    # Blueprint's own: the board holds no fields.
+    fields:
+      type: object
+      required: [confirmedBalance, sequenceNumber, reserved, teams, users, holds, decisions]
+      properties:
+        confirmedBalance: { type: integer, description: The balance Settlement last confirmed. }
+        sequenceNumber: { type: integer, minimum: 0, description: The sequence number of that balance. }
+        reserved: { type: integer, minimum: 0, description: The total of the open holds. }
+        teams:
+          type: object
+          description: What each team has spent in the period, by team ID. Its limit is Spending Rules'.
+          additionalProperties:
+            type: object
+            required: [spent]
+            additionalProperties: false
+            properties:
+              spent: { type: integer, minimum: 0 }
+        users:
+          type: object
+          description: What each user has spent in the period, by user ID. Their limit is Spending Rules'.
+          additionalProperties:
+            type: object
+            required: [spent]
+            additionalProperties: false
+            properties:
+              spent: { type: integer, minimum: 0 }
+        holds:
+          type: object
+          description: The holds placed, by authorization ID.
+          additionalProperties:
+            type: object
+            required: [teamId, userId, amount, open, increments]
+            properties:
+              teamId: { type: string }
+              userId: { type: string }
+              amount: { type: integer, minimum: 0 }
+              open: { type: boolean }
+              increments: { type: array, items: { type: string }, description: The increment IDs applied to it. }
+        decisions:
+          type: object
+          description: Every authorization answered, by authorization ID, so a retry gets the same answer.
+          additionalProperties:
+            type: object
+            required: [outcome]
+            properties:
+              outcome: { enum: [approved, declined] }
+              reason: { type: string }
+    invariants:
+      - name: Reserve only within the company headroom
+        text: reserve only if confirmed balance - reserved total + $1k tolerance covers the amount
+        source: { board: invariant-reserve-only-if-confirmed-balance-reserved-total-1 }
+      - name: Limits never exceeded
+        text: team, user, per-transaction, daily and period limits never exceeded
+        source: { board: invariant-team-user-per-transaction-daily-and-period-limits }
+      - name: Decline after the decision window
+        text: after the 500ms window, no reservation, decline instead
+        source: { board: invariant-after-the-500ms-window-no-reservation-decline-inst }
+      - name: One authorization ID one answer
+        text: one authorization ID, one answer; retries get the original decision, declines included
+        source: { board: invariant-one-authorization-id-one-answer-retries-get-the-or }
+      - name: Each increment applied once to an open hold
+        text: each increment request ID applied once, only to an open hold
+        source: { board: invariant-each-increment-request-id-applied-once-only-to-an }
+      - name: Release never exceeds the hold
+        text: release never exceeds the amount held; hold never below zero
+        source: { board: invariant-release-never-exceeds-the-amount-held-hold-never-b }
+      - name: Newest Settlement balance wins
+        text: release after capture takes Settlement's balance in the same step; older sequence number keeps current balance
+        source: { board: invariant-release-after-capture-takes-settlement-s-balance-i }
+      - name: Only an open hold can expire
+        text: only an open hold can expire; closed hold means no-op
+        source: { board: invariant-only-an-open-hold-can-expire-closed-hold-means-no }
+      - name: Captured amounts stay on the counters
+        text: captured amount stays on team and user counters until the period resets; cancel or expiry takes it off
+        source: { board: invariant-captured-amount-stays-on-team-and-user-counters-un }
+commands:
+  - { name: Place Hold, source: { board: place-hold } }
+  - { name: Decline Authorization, source: { board: decline-authorization } }
+  - { name: Increase Hold Amount, source: { board: increase-hold-amount } }
+  - name: Request New Authorization
+    roles: [bank]
+    operation: requestNewAuthorization
+    aggregate: { name: Spending Account, by: companyId }
+    emits: [Hold placed, New Authorization Approved, Authorization Declined]
+    reads:
+      - { name: Spending Rules, by: companyId }
+      - { name: Card Disabled, by: companyId }
+      - { name: Merchant Blacklisted MCC Blacklisted, by: companyId }
+    source: { board: request-new-authorization }
+  - name: Request Estimated Authorization
+    roles: [bank]
+    operation: requestEstimatedAuthorization
+    aggregate: { name: Spending Account, by: companyId }
+    emits: [Hold placed, Estimated Authorization Approved, Authorization Declined]
+    reads:
+      - { name: Spending Rules, by: companyId }
+      - { name: Card Disabled, by: companyId }
+      - { name: Merchant Blacklisted MCC Blacklisted, by: companyId }
+    source: { board: request-estimated-authorization }
+  - name: Request Incremental Authorization
+    roles: [bank]
+    operation: requestIncrementalAuthorization
+    source: { board: request-incremental-authorization }
+  - { name: Release Hold, source: { board: release-hold } }
+  - { name: Partially Release Hold, source: { board: partially-release-hold } }
+  - name: Capture Partial Charge
+    roles: [settlement]
+    operation: capturePartialCharge
+    source: { board: capture-partial-charge }
+  - name: Confirm Balance
+    roles: [settlement]
+    operation: confirmBalance
+    aggregate: { name: Spending Account, by: companyId }
+    emits: [Settlement Balance Confirmed]
+    source: { board: confirm-balance }
+  - { name: Expire Hold, source: { board: expire-hold } }
+events:
+  - { name: "Too many holds at once - we almost ran out of money", source: { board: too-many-holds-at-once-we-almost-ran-out-of-money } }
+  - { name: "Incremental Authorization Requested", source: { board: incremental-authorization-requested } }
+  - { name: "Authorization Timed Out", source: { board: authorization-timed-out } }
+  - { name: "Hold Expired", source: { board: hold-expired } }
+  - { name: "Hold Fully Released", source: { board: hold-fully-released } }
+  - { name: "Prepaid funds added", source: { board: prepaid-funds-added } }
+  - { name: "Hold Partially Released", source: { board: hold-partially-released } }
+  - { name: "Hold placed", source: { board: hold-placed } }
+  - { name: "Estimated authorization requested", source: { board: estimated-authorization-requested } }
+  - { name: "Incremental Authorization Approved", source: { board: incremental-authorization-approved } }
+  - { name: "Authorization Declined", source: { board: authorization-declined } }
+  - { name: "Hold Amount Increased", source: { board: hold-amount-increased } }
+  - { name: "New authorization Requested", source: { board: new-authorization-requested } }
+  - { name: "New Authorization Approved", source: { board: new-authorization-approved } }
+  - { name: "Authorization cancelled", source: { board: authorization-cancelled } }
+  - { name: "Disputed amount clawed back", source: { board: disputed-amount-clawed-back } }
+  - { name: "Reversal posted", source: { board: reversal-posted } }
+  - { name: "Authorization partially cancelled", source: { board: authorization-partially-cancelled } }
+  - { name: "Partial Charge Captured", source: { board: partial-charge-captured } }
+  - { name: "Credit Line Repaid", source: { board: credit-line-repaid } }
+  - { name: "Settlement Balance Confirmed", source: { board: settlement-balance-confirmed } }
+  - { name: "Estimated Authorization Approved", source: { board: estimated-authorization-approved } }
+policies:
+  - { name: Spending Rules satisfied Within Time Constraint, source: { board: spending-rules-satisfied-within-time-constraint } }
+  - name: Funds Not Available Card Disabled Merchant Blacklisted MCC Blacklisted Single Transaction Limit Exceeded Customer Balance Exceeded Team Balance Exceeded Daily Transation Cap Exceeded Total Transaction Cap Exceeded CustomPeriod Transaction Cap Exceeded Wrong Time of Day Currency Blacklisted ...
+    source: { board: funds-not-available-card-disabled-merchant-blacklisted-mcc-b }
+  - { name: Exedeed Time Constraint, source: { board: exedeed-time-constraint } }
+  - { name: Spending Rules not satisfied, source: { board: spending-rules-not-satisfied } }
+  - { name: Expired Hold Policy, source: { board: expired-hold-policy } }
+  - name: Release Hold Policy
+    subscribes:
+      - { context: settlement, event: Hold released }
+    source: { board: release-hold-policy }
+  - name: Settlement Balance Policy
+    subscribes:
+      - { event: Prepaid funds added }
+      - { event: Credit Line Repaid }
+      - { event: Reversal posted }
+      - { event: Disputed amount clawed back }
+    source: { board: settlement-balance-policy }
+  - name: Capture Policy
+    description: whenever Charge Captured, Release Hold with Settlement's new balance + sequence number
+    subscribes:
+      - { context: settlement, event: Charge Captured }
+    issues: [Release Hold]
+    source: { board: capture-policy-whenever-charge-captured-release-hold-with-se }
+  - name: Partial Capture Policy
+    description: whenever Partial Charge Captured, Partially Release Hold with captured amount + Settlement's new balance + sequence number
+    subscribes:
+      - { event: Partial Charge Captured }
+    issues: [Partially Release Hold]
+    source: { board: partial-capture-policy-whenever-partial-charge-captured-part }
+readModels:
+  - name: Holds List
+    source: { board: holds-list }
+    # Blueprint's own: the board holds no fields.
+    fields:
+      type: object
+      description: A company's open holds.
+      required: [holds]
+      properties:
+        holds:
+          type: object
+          description: Each open hold, by authorization ID.
+          additionalProperties:
+            type: object
+            required: [teamId, userId, amount]
+            additionalProperties: false
+            properties:
+              teamId: { type: string }
+              userId: { type: string }
+              amount: { type: integer, minimum: 0 }
+  - name: Card Disabled
+    source: { board: card-disabled }
+    # Blueprint's own: the board holds no fields.
+    fields:
+      type: object
+      description: A company's disabled cards.
+      required: [cards]
+      properties:
+        cards:
+          type: array
+          items: { type: string }
+          description: The IDs of the company's cards that are disabled.
+  - name: Spending Rules
+    source: { board: spending-rules }
+    updatedBy:
+      - { context: spend-control, event: Spending Rule created, by: companyId }
+    # Blueprint's own: the board holds no fields.
+    fields:
+      type: object
+      description: A company's spending limits.
+      required: [teams, users]
+      properties:
+        teams:
+          type: object
+          description: Each team's limit for the period, by team ID.
+          additionalProperties:
+            type: object
+            required: [limit]
+            additionalProperties: false
+            properties:
+              limit: { type: integer, minimum: 0 }
+        users:
+          type: object
+          description: Each user's limit for the period, by user ID.
+          additionalProperties:
+            type: object
+            required: [limit]
+            additionalProperties: false
+            properties:
+              limit: { type: integer, minimum: 0 }
+  - name: Merchant Blacklisted MCC Blacklisted
+    source: { board: merchant-blacklisted-mcc-blacklisted }
+    # Blueprint's own: the board holds no fields.
+    fields:
+      type: object
+      description: The merchants and merchant category codes a company does not allow its cards at.
+      required: [merchants, mccs]
+      properties:
+        merchants:
+          type: array
+          items: { type: string }
+          description: The IDs of the blacklisted merchants.
+        mccs:
+          type: array
+          items: { type: string, pattern: '^[0-9]{4}$' }
+          description: The blacklisted merchant category codes.
+  - name: Customer Balance Team Balance User Balance Customer Daily Balance Team Daily Balance Customer Daily Balance
+    source: { board: customer-balance-team-balance-user-balance-customer-daily-ba }
+  - name: Holds To Expire List
+    source: { board: holds-to-expire-list }
+    # Blueprint's own: the board holds no fields.
+    fields:
+      type: object
+      description: A company's open holds and when each expires.
+      required: [holds]
+      properties:
+        holds:
+          type: object
+          description: When each open hold expires, by authorization ID.
+          additionalProperties:
+            type: object
+            required: [expiresAt]
+            additionalProperties: false
+            properties:
+              expiresAt: { type: string, format: date-time }

@@ -1,0 +1,8 @@
+context: fraud-detection
+events:
+  - { name: "Anomalous Velocity Detected", source: { board: anomalous-velocity-detected } }
+  - { name: "Card Reissue Ordered", source: { board: card-reissue-ordered } }
+  - { name: "Card Frozen", source: { board: card-frozen } }
+  - { name: "Authorization Requested", source: { board: authorization-requested } }
+  - { name: "Card Unfrozen", source: { board: card-unfrozen } }
+  - { name: "Card Blocked", source: { board: card-blocked } }

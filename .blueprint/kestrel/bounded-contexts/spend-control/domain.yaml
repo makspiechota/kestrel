@@ -1,0 +1,47 @@
+context: spend-control
+aggregates:
+  - name: Spending Rule
+    description: one limit a company sets on one of its teams or users
+    source: { board: spending-rule }
+    # Blueprint's own: the board holds no fields.
+    fields:
+      type: object
+      required: [companyId, scope, subjectId, limit]
+      properties:
+        companyId: { type: string }
+        scope: { enum: [team, user], description: Whether the limit is a team's or a user's. }
+        subjectId: { type: string, description: The team's or the user's ID. }
+        limit: { type: integer, minimum: 0, description: What the team or user may spend in the period. }
+commands:
+  - name: Set Spending Rule
+    roles: [finance-admin]
+    operation: setSpendingRule
+    aggregate: { name: Spending Rule, by: ruleId }
+    emits: [Spending Rule created]
+    source: { board: set-spending-rule }
+events:
+  - { name: "Budget Created", source: { board: budget-created } }
+  - { name: "Budget Ceiling Set", source: { board: budget-ceiling-set } }
+  - { name: "Budget Ceiling Changed", source: { board: budget-ceiling-changed } }
+  - { name: "Temporary Control Requested", source: { board: temporary-control-requested } }
+  - { name: "Temporary Control Approved", source: { board: temporary-control-approved } }
+  - { name: "Temporary Control Rejected", source: { board: temporary-control-rejected } }
+  - { name: "Temporary Control Activated", source: { board: temporary-control-activated } }
+  - { name: "Temporary Control Expired", source: { board: temporary-control-expired } }
+  - { name: "Temporary Control Revoked", source: { board: temporary-control-revoked } }
+  - { name: "Period Limit Set", source: { board: period-limit-set } }
+  - { name: "Period Limit Changed", source: { board: period-limit-changed } }
+  - { name: "Per-Transaction Cap Set", source: { board: per-transaction-cap-set } }
+  - { name: "Card Locked To Merchant", source: { board: card-locked-to-merchant } }
+  - { name: "Spend Control Removed", source: { board: spend-control-removed } }
+  - { name: "Merchant Categories Allowed", source: { board: merchant-categories-allowed } }
+  - { name: "Merchant Categories Blocked", source: { board: merchant-categories-blocked } }
+  - { name: "Time-Of-Day Rule Set", source: { board: time-of-day-rule-set } }
+  - { name: "Velocity Rule Set", source: { board: velocity-rule-set } }
+  - { name: "Budget Period Reset", source: { board: budget-period-reset } }
+  - { name: "Exception Requested", source: { board: exception-requested } }
+  - { name: "Spending Rule created", source: { board: spending-rule-created } }
+  - { name: "Spending Rule Approved", source: { board: spending-rule-approved } }
+  - { name: "Spending Rule Enabled", source: { board: spending-rule-enabled } }
+  - { name: "Spending Rule Disabled", source: { board: spending-rule-disabled } }
+  - { name: "Spending Rule updated", source: { board: spending-rule-updated } }

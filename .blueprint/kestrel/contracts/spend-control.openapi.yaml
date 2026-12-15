@@ -1,0 +1,95 @@
+openapi: 3.1.0
+info:
+  title: Kestrel Spend Control
+  version: 0.1.0
+  description: >-
+    Lets a company set the limits its teams and users spend within. Amounts are
+    whole units of the company's currency.
+security:
+  - bearer: []
+paths:
+  /spending-rules:
+    post:
+      operationId: setSpendingRule
+      summary: Set Spending Rule
+      description: >-
+        Issued by the customer's finance admin. Sets one team's or one user's
+        limit for the period. A rule ID is set once; a second rule with the
+        same ID is refused.
+      tags: [Finance Admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SpendingRuleRequest' }
+      responses:
+        '200':
+          description: set — the rule is in force, and Authorization takes it into account.
+          x-outcome: set
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RuleSet' }
+        '409':
+          description: rule-exists — a rule with this ID is already set.
+          x-outcome: rule-exists
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Refusal' }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      description: A token naming the caller and its roles (finance-admin).
+  schemas:
+    SpendingRuleRequest:
+      type: object
+      required: [ruleId, companyId, scope, subjectId, limit]
+      additionalProperties: false
+      properties:
+        ruleId: { type: string, minLength: 1, description: 'One ID, one rule.' }
+        companyId: { type: string, minLength: 1 }
+        scope: { enum: [team, user], description: Whether the limit is a team's or a user's. }
+        subjectId: { type: string, minLength: 1, description: The team's or the user's ID. }
+        limit: { type: integer, minimum: 0, description: What the team or user may spend in the period. }
+    RuleSet:
+      type: object
+      required: [ruleId]
+      properties:
+        ruleId: { type: string }
+    Refusal:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string, description: The outcome, by its kind. }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+        issues:
+          type: array
+          items:
+            type: object
+            properties:
+              path: { type: string }
+              message: { type: string }
+  responses:
+    InvalidRequest:
+      description: invalid-request — the body does not fit the schema; every issue is named.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Unauthenticated:
+      description: unauthenticated — no valid token.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Forbidden:
+      description: forbidden — the caller holds none of the operation's roles.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }

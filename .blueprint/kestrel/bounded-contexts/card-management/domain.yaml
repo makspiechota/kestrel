@@ -1,0 +1,8 @@
+context: card-management
+events:
+  - { name: "Credit card closed", source: { board: credit-card-closed } }
+  - { name: "Card Requested", source: { board: card-requested } }
+  - { name: "Card Issued", source: { board: card-issued } }
+  - { name: "Virtual credit card issued", source: { board: virtual-credit-card-issued } }
+  - { name: "Physical credit card mailed", source: { board: physical-credit-card-mailed } }
+  - { name: "Credit card enabled", source: { board: credit-card-enabled } }

@@ -1,0 +1,37 @@
+context: spend-control
+features:
+  - name: Set Spending Rule
+    examples:
+      - name: A new rule
+        rule: A company sets each of its teams' and users' limits by a rule of its own
+        given:
+          - caller: { roles: [finance-admin] }
+        when:
+          operation: setSpendingRule
+          input: { ruleId: R-1, companyId: acme, scope: team, subjectId: ops, limit: 3000 }
+        then:
+          - outcome: { kind: set, fields: { ruleId: R-1 } }
+          - state: { aggregate: Spending Rule, id: R-1, fields: { companyId: acme, scope: team, subjectId: ops, limit: 3000 } }
+          - published: { event: Spending Rule created, fields: { companyId: acme, scope: team, subjectId: ops, limit: 3000 } }
+      - name: The same rule ID twice
+        rule: A rule ID is set once
+        given:
+          - state: { aggregate: Spending Rule, id: R-1, fields: { companyId: acme, scope: team, subjectId: ops, limit: 3000 } }
+          - caller: { roles: [finance-admin] }
+        when:
+          operation: setSpendingRule
+          input: { ruleId: R-1, companyId: acme, scope: user, subjectId: ana, limit: 100 }
+        then:
+          - outcome: { kind: rule-exists }
+          - state: { aggregate: Spending Rule, id: R-1, fields: { scope: team, limit: 3000 } }
+      - name: A rule ID another company already holds
+        rule: A rule ID is set once
+        given:
+          - state: { aggregate: Spending Rule, id: R-7, fields: { companyId: globex, scope: user, subjectId: bo, limit: 500 } }
+          - caller: { roles: [finance-admin] }
+        when:
+          operation: setSpendingRule
+          input: { ruleId: R-7, companyId: acme, scope: user, subjectId: bo, limit: 900 }
+        then:
+          - outcome: { kind: rule-exists }
+          - state: { aggregate: Spending Rule, id: R-7, fields: { companyId: globex, limit: 500 } }

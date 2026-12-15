@@ -1,0 +1,9 @@
+databases:
+  - id: main
+    engine: postgres
+deploymentUnits:
+  - id: kestrel
+    name: Kestrel
+    style: modular-monolith
+    transport: nestjs
+    database: main
